@@ -8,9 +8,9 @@ EXTENSAO = Extensao(
     nome="transcricao",
     rotulo="Transcrição",
     versao="1",
-    requer_api=3,
+    requer_api=5,
     vocabulario=Vocabulario(prefixo="tr", uri="https://exemplo.invalid/ia/tr/v1#"),
     etapas=(EtapaProcessamento("transcricao.audio", "Transcrever áudio e vídeo", "ia_transcricao.etapas.transcrever",
-                               tipos=("arquivo",), categorias=("audio", "video"), fila="gpu"),),
+                               tipos=("arquivo",), categorias=("audio", "video"), fila="gpu", versao=1),),
     agendamentos=(Agendamento("transcricao.varrer", "ia_transcricao.tasks.varrer_pendentes", 300.0),),
 )

@@ -255,7 +255,7 @@ tiver modelos (o `bootstrap` já as aplica em todo `up`). A extensão roda no pr
 total: **instale só código confiável**. O modelo mínimo está em `services/portal/exemplos/`.
 
 Uma extensão também pode trazer **fontes de ingestão** (`manage.py importar_fonte --listar`), **etapas de processamento** que rodam
-para cada artefato novo (`manage.py rodar_etapa --listar`, e `rodar_etapa <chave> --organizacao …` para os que já existem) e
+para cada artefato novo (`manage.py rodar_etapa --listar`, e `rodar_etapa <chave> --organizacao … [--pendentes] [--limite N]` para os que já existem: `--pendentes` pula o que já terminou na versão atual da etapa; `rodar_consumidor <chave> --organizacao …` reentrega ao consumidor as extrações de página válidas já existentes) e
 **agendamentos** do Beat, e **componentes e rotas de leitura** para o Ultima Agora (aparecem na próxima abertura do Agora; o service worker troca o cache sozinho). Uma etapa que declara uma `fila` própria (por exemplo uma que usa GPU) só roda se houver um worker
 escutando essa fila (`celery -A config worker -Q <fila>`): subi-lo, e dar a ele a GPU, é de quem implanta.
 

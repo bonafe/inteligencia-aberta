@@ -244,3 +244,78 @@ def test_rodar_etapa_enfileira_so_os_que_combinam(com_exemplos, org):
         enfileirar.assert_not_called()
         call_command("rodar_etapa", "email.cabecalhos", "--organizacao", "o")
     assert enfileirar.call_count == 1
+
+
+# ── fase 5: reprocessar o que já aconteceu ───────────────────────────────────
+
+def test_etapa_ok_grava_a_versao_e_ignorado_nao(com_exemplos, org):
+    a = _arquivo(org, "a.mp3", "audio")
+    with mock.patch("ia_transcricao.etapas._motor", return_value=None):
+        assert executar_etapa("transcricao.audio", str(a.id)) == "ignorado"
+    a.refresh_from_db()
+    assert dados.versao_da_etapa(a, "transcricao.audio") == 0
+    with mock.patch("ia_transcricao.etapas._motor", return_value=lambda c: "oi"), \
+         mock.patch("apps.federacao.blobs.ler_blob", return_value=b"x"):
+        assert executar_etapa("transcricao.audio", str(a.id)) == "ok"
+    a.refresh_from_db()
+    assert dados.versao_da_etapa(a, "transcricao.audio") == 1
+    assert dados.ler(a, "transcricao")["texto"] == "oi"          # o marcador não pisa no espaço da extensão
+
+
+def test_rodar_etapa_pendentes_pula_o_que_ja_esta_na_versao_e_respeita_limite(com_exemplos, org):
+    feito, p1, p2 = (_arquivo(org, f"{i}.mp3", "audio") for i in "abc")
+    dados.marcar_etapa(feito, "transcricao.audio", 1, "ok")
+    with mock.patch.object(executar_etapa, "apply_async") as enfileirar:
+        call_command("rodar_etapa", "transcricao.audio", "--organizacao", "o", "--pendentes")
+        assert {c.kwargs["args"][1] for c in enfileirar.call_args_list} == {str(p1.id), str(p2.id)}
+        enfileirar.reset_mock()
+        call_command("rodar_etapa", "transcricao.audio", "--organizacao", "o", "--pendentes", "--limite", "1")
+        assert enfileirar.call_count == 1
+        enfileirar.reset_mock()
+        call_command("rodar_etapa", "transcricao.audio", "--organizacao", "o")            # sem filtro: todos
+        assert enfileirar.call_count == 3
+
+
+def test_subir_a_versao_da_etapa_torna_o_marcado_pendente_de_novo(com_exemplos, org, monkeypatch):
+    a = _arquivo(org, "a.mp3", "audio")
+    dados.marcar_etapa(a, "transcricao.audio", 1, "ok")
+    novo = EtapaProcessamento("transcricao.audio", "r", "ia_transcricao.etapas.transcrever",
+                              categorias=("audio",), versao=2)
+    monkeypatch.setattr(registro, "etapa", lambda chave: novo)
+    with mock.patch.object(executar_etapa, "apply_async") as enfileirar:
+        call_command("rodar_etapa", "transcricao.audio", "--organizacao", "o", "--pendentes")
+    assert enfileirar.call_count == 1
+
+
+_RECEBIDAS = []
+
+
+def _recebe(extracao):          # alvo importável do consumidor de teste
+    _RECEBIDAS.append(extracao.id)
+
+
+def test_rodar_consumidor_reentrega_a_extracao_valida_mais_recente_de_cada_documento(org, monkeypatch):
+    from apps.artifacts.models import DocumentText, ExtracaoPagina, SchemaPagina
+    from apps.extensoes.contrato import Consumidor
+
+    _RECEBIDAS.clear()
+    cons = Consumidor("x.c", "C", ao_validar="tests.test_extensoes_processamento._recebe")
+    monkeypatch.setattr(registro, "consumidor", lambda chave: cons if chave == "x.c" else None)
+    monkeypatch.setattr("apps.extensoes.signals.registro.consumidor", registro.consumidor)
+    doc = Artifact.objects.create(artifact_type="documento", tenant=org, classification_level="interno", content={})
+    texto = DocumentText.objects.create(document=doc, text="t")
+    from apps.artifacts.models import URLPatternCache
+    padrao = URLPatternCache.objects.create(tenant=org, domain="d.invalid", path_pattern="/", structure_fingerprint="f",
+                                            page_type="tabular_generico", confidence=0.9)
+    schema = SchemaPagina.objects.create(tenant=org, padrao=padrao, dominio="d.invalid", caminho="/", versao=1, status="aprovado",
+                                         schema={}, parser={}, classification_level="interno",
+                                         provider="ollama", model_name="m", consumidores=["x.c"])
+    novo = dict(tenant=org, document_text=texto, schema=schema, origem="captura", classification_level="interno")
+    ExtracaoPagina.objects.create(status="valido", **novo)
+    recente = ExtracaoPagina.objects.create(status="valido", **novo)
+    ExtracaoPagina.objects.create(status="invalido", **novo)
+    _RECEBIDAS.clear()                      # o sinal de criação também entrega; só conta o comando
+    call_command("rodar_consumidor", "x.c", "--organizacao", "o", "--simular")
+    assert _RECEBIDAS == []
+    call_command("rodar_consumidor", "x.c", "--organizacao", "o")
+    assert _RECEBIDAS == [recente.id]

@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 
 #: Versão do contrato de extensões que este núcleo oferece (ADR 023). Sobe quando o manifesto
 #: ganha algo que uma extensão pode exigir; a extensão declara em `requer_api` o mínimo de que precisa.
-API_EXTENSOES = 4
+API_EXTENSOES = 5
 
 #: Os mesmos valores de `Artifact.ClassificationLevel`, em ordem crescente.
 NIVEIS = ("publico", "interno", "restrito", "confidencial")
@@ -123,6 +123,9 @@ class EtapaProcessamento:
     categorias: tuple[str, ...] = ()
     sufixos: tuple[str, ...] = ()
     fila: str = ""
+    #: Versão da lógica da etapa (API 5). O núcleo grava, por artefato, a versão que terminou
+    #: `ok`/`vazio`; subir este número faz `rodar_etapa --pendentes` refazer o que ficou com a antiga.
+    versao: int = 1
 
 
 @dataclass(frozen=True)

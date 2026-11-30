@@ -12,7 +12,7 @@ from django.utils.module_loading import import_string
 from apps.events.context import set_correlation_id, set_tenant_id
 from apps.events.emit import emit, etapa
 
-from . import registro
+from . import dados, registro
 
 logger = logging.getLogger(__name__)
 
@@ -37,6 +37,8 @@ def executar_etapa(chave: str, artifact_id: str) -> str:
                    tenant_id=artefato.tenant_id, message=definicao.rotulo) as resultado:
             import_string(definicao.executar)(artefato, resultado)
             status = resultado.status or "ok"
+        if status in ("ok", "vazio"):        # `ignorado` (sem motor, já feito) não conta como processado
+            dados.marcar_etapa(artefato, chave, definicao.versao, status)
     except Exception:
         logger.exception("etapa %s falhou no artefato %s", chave, artifact_id)
         return "falhou"          # já virou evento `falhou` em `etapa()`

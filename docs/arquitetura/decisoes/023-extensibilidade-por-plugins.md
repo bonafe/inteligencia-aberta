@@ -44,6 +44,14 @@ federação) fica fora desta rodada; o manifesto não fecha a porta para ele.
      `etapa()`: um evento `extensao.etapa.<chave>` por execução (`ok`/`vazio`/`ignorado`/`falhou`), com a correlação do artefato;
      exceção vira `falhou` e não derruba a captura nem as outras etapas. A etapa tem de ser idempotente:
      `manage.py rodar_etapa <chave> --organizacao …` a reexecuta para os artefatos existentes;
+   - **Reprocessar o que já aconteceu (API 5).** `EtapaProcessamento.versao` (inteiro): ao terminar `ok` ou `vazio`, o núcleo
+     grava em `content["etapas_extensao"][<chave>]` a versão, o status e a hora (`ignorado` e `falhou` não marcam: sem motor ou
+     com erro, a etapa segue pendente). `rodar_etapa <chave> --organizacao … --pendentes` enfileira só o que não está na versão
+     atual, cobrindo "instalei depois" e "corrigi a lógica" (subir `versao`); `--limite N` faz em lotes, e repetir continua de
+     onde parou. Para extensões que leem o parser de página, `manage.py rodar_consumidor <chave> --organizacao …` reentrega a
+     `Consumidor.ao_validar` a extração válida mais recente de cada documento cujo schema liga o consumidor (o núcleo só
+     entrega na criação). Regra de ouro: **tudo que a extensão produz deve poder ser refeito a partir das alegações e dos
+     blobs**, que são a fonte da verdade; `ao_validar` e as etapas são idempotentes (alegação tem chave estável).
    - `Agendamento(chave, tarefa, a_cada_s)`: acrescentado ao Beat no `beat_init` (`config/celery.py`), quando o registro já pode ser lido.
 
    Toda chave começa pelo `nome` da extensão (`email.pasta`) e é única entre extensões. O que a etapa descobre vai para

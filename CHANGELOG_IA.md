@@ -2,6 +2,10 @@
 
 Este arquivo documenta as alterações, configurações e implementações feitas por IAs (agentes) neste repositório. O objetivo é manter um histórico unificado e transparente sobre o estado do desenvolvimento, facilitando o onboarding de novas IAs e humanos na base de código.
 
+## [14-11-2026] - Reprocessamento retroativo por extensão (ADR 023, fase 5)
+
+- API 5: `EtapaProcessamento.versao`; o núcleo marca em `content["etapas_extensao"]` a versão que terminou `ok`/`vazio`. `rodar_etapa --pendentes [--limite N]` refaz só o que está atrás; novo `manage.py rodar_consumidor` reentrega extrações de página válidas a um consumidor instalado depois. Regra: o que a extensão produz é refazível a partir de alegações e blobs.
+
 ## [14-11-2026] - Extensibilidade por plugins (ADR 023, fases 0 a 4), dependências atualizadas e ajustes do cluster
 
 **Motivação:** quem implanta o IA precisa estender o sistema (tipos de dado, fontes, etapas, telas, ferramentas) sem editar o núcleo. O levantamento achou que só dava para quem editava o repositório; modelo de confiança escolhido: só código confiável (roda no processo).
