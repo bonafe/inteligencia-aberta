@@ -14,7 +14,8 @@ from dataclasses import dataclass, field
 
 #: Versão do contrato de extensões que este núcleo oferece (ADR 023). Sobe quando o manifesto
 #: ganha algo que uma extensão pode exigir; a extensão declara em `requer_api` o mínimo de que precisa.
-API_EXTENSOES = 5
+#: 6: `apps.extensoes.nucleo`, a única porta da extensão para o núcleo (ADR 024).
+API_EXTENSOES = 6
 
 #: Os mesmos valores de `Artifact.ClassificationLevel`, em ordem crescente.
 NIVEIS = ("publico", "interno", "restrito", "confidencial")

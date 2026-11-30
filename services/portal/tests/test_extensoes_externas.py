@@ -60,7 +60,7 @@ def com_exemplo(monkeypatch):
 
 def test_a_extensao_de_exemplo_e_descoberta_e_o_nucleo_a_usa(com_exemplo):
     nomes = [e.nome for e in registro.extensoes()]
-    assert "exemplo" in nomes and "saude" in nomes          # a de fora convive com as do repositório
+    assert "exemplo" in nomes and "teste" in nomes          # convive com as outras ligadas
     assert prefixo_conhecido("ex")
     assert registro.tipo_do_predicado("ex:titulo").nome == "ex:Nota"
     assert "ex:Nota" in dict(politica.tipos_de_objeto())

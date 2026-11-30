@@ -1,6 +1,6 @@
 from django.http import JsonResponse
 
-from apps.extensoes.dominio import artefatos_visiveis
+from apps.extensoes.nucleo import artefatos_visiveis
 
 LIMITE = 200
 

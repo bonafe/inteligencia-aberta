@@ -144,7 +144,7 @@ def test_editar_o_artefato_nao_reenfileira(com_exemplos, org, django_capture_on_
 
 def test_etapa_de_email_extrai_cabecalhos_e_emite_ok(com_exemplos, org):
     a = _arquivo(org, "a.eml", "texto")
-    with mock.patch("apps.federacao.blobs.ler_blob", return_value=EML):
+    with mock.patch("ia_email.etapas.ler_blob", return_value=EML):
         assert executar_etapa("email.cabecalhos", str(a.id)) == "ok"
     a.refresh_from_db()
     assert dados.ler(a, "email")["subject"] == "Oi" and dados.ler(a, "email")["from"] == "ana@exemplo.invalid"
@@ -154,7 +154,7 @@ def test_etapa_de_email_extrai_cabecalhos_e_emite_ok(com_exemplos, org):
 
 def test_etapa_que_levanta_vira_evento_falhou_e_nao_derruba_quem_chamou(com_exemplos, org):
     a = _arquivo(org, "a.eml", "texto")
-    with mock.patch("apps.federacao.blobs.ler_blob", side_effect=RuntimeError("garage fora")):
+    with mock.patch("ia_email.etapas.ler_blob", side_effect=RuntimeError("garage fora")):
         assert executar_etapa("email.cabecalhos", str(a.id)) == "falhou"
     (evento,) = _eventos("email.cabecalhos")
     assert evento.status == "falhou" and "garage fora" in evento.message
@@ -162,7 +162,7 @@ def test_etapa_que_levanta_vira_evento_falhou_e_nao_derruba_quem_chamou(com_exem
 
 def test_etapa_vazia_e_distinta_de_falha(com_exemplos, org):
     a = _arquivo(org, "a.eml", "texto")
-    with mock.patch("apps.federacao.blobs.ler_blob", return_value=b"\r\ncorpo sem cabecalho"):
+    with mock.patch("ia_email.etapas.ler_blob", return_value=b"\r\ncorpo sem cabecalho"):
         assert executar_etapa("email.cabecalhos", str(a.id)) == "vazio"
     assert _eventos("email.cabecalhos")[0].status == "vazio"
 
@@ -172,7 +172,7 @@ def test_transcricao_sem_motor_e_ignorada_e_com_motor_grava(com_exemplos, org):
     with mock.patch("ia_transcricao.etapas._motor", return_value=None):
         assert executar_etapa("transcricao.audio", str(a.id)) == "ignorado"
     with mock.patch("ia_transcricao.etapas._motor", return_value=lambda caminho: " olá mundo "), \
-         mock.patch("apps.federacao.blobs.ler_blob", return_value=b"audio"):
+         mock.patch("ia_transcricao.etapas.ler_blob", return_value=b"audio"):
         assert executar_etapa("transcricao.audio", str(a.id)) == "ok"
         a.refresh_from_db()
         assert dados.ler(a, "transcricao")["texto"] == "olá mundo"
@@ -221,7 +221,7 @@ def test_beat_recebe_os_agendamentos_das_extensoes(com_exemplos):
 def test_importar_fonte_chama_a_funcao_da_extensao(com_exemplos, org, tmp_path):
     from io import StringIO
     saida = StringIO()
-    with mock.patch("ia_email.fonte.acervo.importar_pasta") as importar:
+    with mock.patch("ia_email.fonte.importar_pasta") as importar:
         importar.return_value = SimpleNamespace(total_erros=0, novos=3, duplicados=0, pulados=0, arquivos=3,
                                                 projetos=0, bytes_novos=10, erros=[])
         with mock.patch("ia_email.fonte.asdict", return_value={"novos": 3, "erros": []}):
@@ -255,7 +255,7 @@ def test_etapa_ok_grava_a_versao_e_ignorado_nao(com_exemplos, org):
     a.refresh_from_db()
     assert dados.versao_da_etapa(a, "transcricao.audio") == 0
     with mock.patch("ia_transcricao.etapas._motor", return_value=lambda c: "oi"), \
-         mock.patch("apps.federacao.blobs.ler_blob", return_value=b"x"):
+         mock.patch("ia_transcricao.etapas.ler_blob", return_value=b"x"):
         assert executar_etapa("transcricao.audio", str(a.id)) == "ok"
     a.refresh_from_db()
     assert dados.versao_da_etapa(a, "transcricao.audio") == 1

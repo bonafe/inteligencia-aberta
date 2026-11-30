@@ -1,6 +1,6 @@
 # ADR 023 — Extensibilidade por plugins
 
-**Status:** aceita — 2026-11-14. **Fases 0 a 4 implementadas.** Camada 2 (plugin não confiável, isolado) fora desta rodada.
+**Status:** aceita — 2026-11-14. **Fases 0 a 5 implementadas.** Camada 2 (plugin não confiável, isolado) fora desta rodada.
 
 ## Contexto
 

@@ -474,11 +474,29 @@
                         <span class="tl-badge badge-current">Em andamento</span>
                     </div>
                     <div class="tl-title">Ultima Agora — workspaces colaborativos dentro do portal</div>
-                    <p class="tl-desc">Investigar não é linear: notícia, pessoa, empresa, contrato, evidência, nova pessoa. O Ultima Agora deixa a pessoa <em>compor</em> o espaço de trabalho com componentes ligados entre si, em vez de telas fixas. Já funcionam em <code>/agora/</code> os workspaces com papéis (o papel na organização é o teto), a busca de entidades, a entidade com o que as fontes <em>dizem</em> e as notícias capturadas que a mencionam; o app abre e continua útil <strong>sem rede</strong>, com uma política de cache por classificação (a instância define o teto, cada pessoa escolhe o seu nível, e o armazenamento do navegador <strong>não é cifrado</strong>). A edição em tempo real, a presença e o chat entre pessoas vêm de um serviço opcional, o <code>agora-sync</code>. Ainda <strong>não</strong> existe o grafo de vínculos como visão do IA, e o chat com os agentes continua planejado.</p>
+                    <p class="tl-desc">Investigar não é linear: notícia, pessoa, empresa, contrato, evidência, nova pessoa. O Ultima Agora deixa a pessoa <em>compor</em> o espaço de trabalho com componentes ligados entre si, em vez de telas fixas. Já funcionam em <code>/agora/</code> os workspaces com papéis (o papel na organização é o teto), a busca de entidades, a entidade com o que as fontes <em>dizem</em> e as notícias capturadas que a mencionam; o app abre e continua útil <strong>sem rede</strong>, com uma política de cache por classificação (a instância define o teto, cada pessoa escolhe o seu nível, e o armazenamento do navegador <strong>não é cifrado</strong>). A edição em tempo real, a presença e o chat entre pessoas vêm de um serviço opcional, o <code>agora-sync</code>. Também já dá para conversar com um modelo local do cluster (só com o que se digita, sem artefatos como contexto). Ainda <strong>não</strong> existe o grafo de vínculos como visão do IA, e o chat com os agentes continua planejado.</p>
                     <div class="tl-tags">
                         <span class="tl-tag">Ultima Agora</span>
                         <span class="tl-tag">Offline-first</span>
                         <span class="tl-tag">CRDT</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tl-item">
+                <div class="tl-dot current">●</div>
+                <div class="tl-content">
+                    <div class="tl-meta">
+                        <span class="tl-date">Outubro e novembro de 2026</span>
+                        <span class="tl-badge badge-current">Em andamento</span>
+                    </div>
+                    <div class="tl-title">Um núcleo, e domínios como extensões</div>
+                    <p class="tl-desc">O IA passou a ser um <strong>núcleo</strong> — captura, extração, alegações com evidência, classificação, observabilidade, cluster e federação — sobre o qual cada instância liga os domínios de que precisa. Uma extensão traz o próprio vocabulário, tipos de dado com um piso de classificação que o núcleo impõe, telas, etapas de processamento, fontes de ingestão e componentes do Agora, e só fala com o núcleo por uma porta pública e testada. As primeiras vivem num repositório à parte: <strong>Gastos</strong>, em que faturas e extratos capturados viram movimentos de conta, categorias e estabelecimentos, sem LLM, e <strong>Saúde</strong>, em que laudos viram o histórico de cada exame e sobem a confidencial. Para isso nasceu o <strong>parser por tipo de página</strong>: um schema revisado por uma pessoa extrai, sem LLM, toda página daquele tipo, e cada extração é conferida (por exemplo, o saldo tem de fechar); hoje ele funciona em faturas e extratos. O MCP ganhou um registro de ferramentas que aceita plugins, embora só <code>consultar_cnpj</code> funcione.</p>
+                    <div class="tl-tags">
+                        <span class="tl-tag">Extensões</span>
+                        <span class="tl-tag">Plugins</span>
+                        <span class="tl-tag">Parser por página</span>
+                        <span class="tl-tag">MCP</span>
                     </div>
                 </div>
             </div>

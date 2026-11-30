@@ -246,10 +246,16 @@ perfil de energia, `pmset` no Mac) é provisionamento de máquina, não do proje
 
 ## Extensões de fora do repositório
 
-Uma extensão de domínio (ADR 022/023) é ligada pelo administrador da instância, sem editar `settings`:
-`EXTENSOES=<nome>[,<nome>…]` no `.env`, onde cada nome é o *entry point* de um pacote instalado com `pip`
-(grupo `inteligencia_aberta.extensoes`) ou o caminho pontuado de uma `AppConfig` que já está no `PYTHONPATH`
-(por exemplo uma pasta montada em volume). **Estar instalado não liga**: só o que é nomeado entra. Reinicie
+O projeto traz só o núcleo (ADR 024). Os domínios (Gastos, Saúde…) são extensões, cada uma no seu
+repositório, e quem administra a instância as liga sem editar `settings`:
+
+1. **Ponha os pacotes na pasta de extensões**: `EXTENSOES_DIR` (padrão `./extensoes`, ignorada pelo git), montada
+   só leitura em `/opt/ia-extensoes`, que está no `PYTHONPATH` do portal, dos workers, do beat e do `bootstrap`.
+   Por exemplo, um clone de um repositório de extensões ao lado deste, com `EXTENSOES_DIR=../meu-repo-de-extensoes`.
+2. **Ligue pelo nome**: `EXTENSOES=<nome>[,<nome>…]` no `.env`, onde cada nome é o caminho pontuado da `AppConfig`
+   (`ia_gastos.apps.GastosConfig`) ou o *entry point* de um pacote instalado com `pip` na imagem (grupo
+   `inteligencia_aberta.extensoes`; extensão com dependência `pip` própria pede imagem derivada).
+   **Estar na pasta não liga**: só o que é nomeado entra. Reinicie
 portal, workers e beat depois de mudar (todos carregam os mesmos apps), e rode as migrations se a extensão
 tiver modelos (o `bootstrap` já as aplica em todo `up`). A extensão roda no processo do portal com acesso
 total: **instale só código confiável**. O modelo mínimo está em `services/portal/exemplos/`.

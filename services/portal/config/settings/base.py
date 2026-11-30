@@ -46,9 +46,7 @@ INSTALLED_APPS = [
     "apps.forense.apps.ForenseConfig",
     "apps.agora.apps.AgoraConfig",
     "apps.extensoes.apps.ExtensoesConfig",
-    # Extensões de domínio (ADR 022): tirar daqui desliga rotas, menu e consumidores.
-    "apps.financeiro.apps.FinanceiroConfig",
-    "apps.saude.apps.SaudeConfig",
+    # Domínios (Gastos, Saúde…) não vivem aqui: são extensões ligadas por EXTENSOES (ADR 024).
 ]
 
 # Extensões de fora do repositório, escolhidas pelo administrador da instância (ADR 023):

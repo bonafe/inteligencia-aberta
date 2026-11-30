@@ -753,13 +753,17 @@
             <div class="roadmap-item"><span class="ri-check ri-done"></span><span>Cadastro aberto: a primeira conta vira a administradora e cada pessoa que chega depois tem a sua organização, sem ver os dados dos outros<small>Num servidor público, o cadastro pode ser fechado depois da primeira conta.</small></span></div>
             <div class="roadmap-item"><span class="ri-check ri-done"></span><span>Classificação em quatro níveis, com LLM externo bloqueado para dados restritos e confidenciais — e regra por domínio (um site de banco já nasce confidencial)</span></div>
             <div class="roadmap-item"><span class="ri-check ri-done"></span><span>Ultima Agora: workspaces em que você monta o espaço de investigação com componentes (busca de entidades, entidade com o que as fontes <em>dizem</em>, notícias capturadas), com papéis e isolamento por organização — e que abrem e funcionam sem rede<small>Edição simultânea, presença e chat entre pessoas dependem de um serviço opcional (<code>agora-sync</code>) que precisa ser ligado na instância. O grafo de vínculos entre entidades do IA segue planejado.</small></span></div>
-            <div class="roadmap-item"><span class="ri-check ri-done"></span><span>Ferramenta MCP consultar_cnpj</span></div>
+            <div class="roadmap-item"><span class="ri-check ri-done"></span><span>Acervo pessoal: guarda e cataloga seus arquivos (foto, vídeo, texto, PDF, código) pelo hash do conteúdo, sem duplicar e retomando de onde parou</span></div>
+            <div class="roadmap-item"><span class="ri-check ri-done"></span><span>Conversa com os modelos locais do cluster, dentro do Agora<small>Vai ao modelo só o que você digita: nenhum artefato entra como contexto, e a resposta ainda não chega em tempo real.</small></span></div>
+            <div class="roadmap-item"><span class="ri-check ri-done"></span><span>Extensões: quem administra a instância liga um domínio novo — vocabulário, telas, etapas de processamento, fontes de ingestão, componentes do Agora — sem mexer no núcleo<small>O núcleo não traz domínio nenhum. As primeiras extensões, Gastos (faturas e extratos viram movimentos de conta) e Saúde (histórico de exames), vivem num repositório à parte.</small></span></div>
+            <div class="roadmap-item"><span class="ri-check ri-done"></span><span>MCP com registro de ferramentas, que aceita plugins<small>Das ferramentas, só consultar_cnpj funciona; buscar_processos e buscar_noticias ainda são esqueletos.</small></span></div>
         </div>
 
         <p class="roadmap-grupo">Em construção</p>
         <div class="roadmap-grid">
             <div class="roadmap-item"><span class="ri-check ri-wip"></span><span>Várias máquinas, cada uma com a sua instância: pares, enrolamento por convite com conferência da impressão digital e controle dos modelos do Ollama pela tela<small>Código pronto e testado com simulações; ainda não validado entre máquinas reais.</small></span></div>
             <div class="roadmap-item"><span class="ri-check ri-wip"></span><span>Federação entre instâncias: identidade, alegações com evidência, espaços e regras de quem recebe o quê<small>O desenho está decidido e as peças de base existem; a troca por pacote offline tem código e testes (só simulados), a sincronização por rede ainda não.</small></span></div>
+            <div class="roadmap-item"><span class="ri-check ri-wip"></span><span>Parser por tipo de página: um schema, revisado por uma pessoa, extrai sem LLM os dados de toda página daquele tipo, e cada extração é conferida<small>Funciona em faturas e extratos bancários; gerar e revisar o schema ainda pede uma pessoa por tipo de página.</small></span></div>
             <div class="roadmap-item"><span class="ri-check ri-wip"></span><span>Pipeline RAG para análise de documentos<small>Fragmentação e embeddings funcionam; falta fechar o ciclo de pergunta e resposta com fontes.</small></span></div>
             <div class="roadmap-item"><span class="ri-check ri-wip"></span><span>Modelos locais para dados sensíveis (on-premise)<small>O Ollama já é usado pela extração; o roteamento entre máquinas existe em código, ainda sem validação real.</small></span></div>
         </div>
@@ -768,7 +772,7 @@
         <div class="roadmap-grid">
             <div class="roadmap-item"><span class="ri-check"></span><span>Orquestração de agentes com LangGraph<small>O grafo existe; Planejador, Coletor e Redator ainda são esqueletos.</small></span></div>
             <div class="roadmap-item"><span class="ri-check"></span><span>Ferramentas MCP buscar_processos e buscar_noticias<small>Hoje só consultar_cnpj funciona.</small></span></div>
-            <div class="roadmap-item"><span class="ri-check"></span><span>Interface de linguagem natural (chat com os agentes)<small>O chat entre pessoas nos workspaces do Agora já existe; este é o chat em que se conversa com a IA.</small></span></div>
+            <div class="roadmap-item"><span class="ri-check"></span><span>Interface de linguagem natural (chat com os agentes)<small>O chat entre pessoas e a conversa com um modelo local já existem no Agora; falta o chat com os agentes, que investiga e responde com as fontes.</small></span></div>
             <div class="roadmap-item"><span class="ri-check"></span><span>Interface de voz em português brasileiro (STT/TTS)</span></div>
             <div class="roadmap-item"><span class="ri-check"></span><span>Grafo de vínculos entre entidades</span></div>
         </div>

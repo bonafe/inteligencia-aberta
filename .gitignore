@@ -30,3 +30,7 @@ Thumbs.db
 .dockerignore
 data/
 services/portal/celerybeat-schedule
+
+# Extensões montadas na instância (ADR 024): só o README é do repositório
+/extensoes/*
+!/extensoes/README.md

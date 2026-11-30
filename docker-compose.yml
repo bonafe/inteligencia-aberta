@@ -17,6 +17,11 @@ services:
       redis:
         condition: service_healthy
     env_file: .env
+    environment:
+      PYTHONPATH: /opt/ia-extensoes
+    volumes:
+      # Extensões de fora do repositório (ADR 024): a pasta EXTENSOES_DIR, só leitura, no PYTHONPATH.
+      - ${EXTENSOES_DIR:-./extensoes}:/opt/ia-extensoes:ro
     # Ollama nativo no host (modo "nativo", ADR 009) para estruturação manual e
     # comparação. No Linux, host.docker.internal não resolve automaticamente
     # (diferente de Docker Desktop Mac/Windows) — precisa deste mapeamento.
@@ -110,7 +115,10 @@ services:
     # Modo nativo: aponte OLLAMA_DATA_DIR_HOST para o ~/.ollama do host.
     volumes:
       - ${OLLAMA_DATA_DIR_HOST:-${DATA_DIR:-./data}/ollama}:/ollama-data:ro
+      # Extensões de fora do repositório (ADR 024): a pasta EXTENSOES_DIR, só leitura, no PYTHONPATH.
+      - ${EXTENSOES_DIR:-./extensoes}:/opt/ia-extensoes:ro
     environment:
+      PYTHONPATH: /opt/ia-extensoes
       OLLAMA_DATA_DIR_NA_PORTAL: /ollama-data
     # Ver comentário em `portal` — o worker é quem de fato chama o Ollama nativo
     # do host ao processar as tasks de estruturação manual/comparação.
@@ -134,7 +142,10 @@ services:
     env_file: .env
     volumes:
       - ${OLLAMA_DATA_DIR_HOST:-${DATA_DIR:-./data}/ollama}:/ollama-data:ro
+      # Extensões de fora do repositório (ADR 024): a pasta EXTENSOES_DIR, só leitura, no PYTHONPATH.
+      - ${EXTENSOES_DIR:-./extensoes}:/opt/ia-extensoes:ro
     environment:
+      PYTHONPATH: /opt/ia-extensoes
       OLLAMA_DATA_DIR_NA_PORTAL: /ollama-data
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -186,6 +197,7 @@ services:
         condition: service_healthy
     env_file: .env
     environment:
+      PYTHONPATH: /opt/ia-extensoes
       IPED_RAIZES_PERMITIDAS: /entrada
       IPED_ENTRADA_RAIZ: /entrada
       IPED_TRABALHO_DIR: /trabalho
@@ -194,6 +206,8 @@ services:
       - ${IPED_ENTRADA_HOST:-${DATA_DIR:-./data}/iped/entrada}:/entrada:ro
       - ${DATA_DIR:-./data}/iped/trabalho:/trabalho
       - ${DATA_DIR:-./data}/iped/saida:/saida:ro
+      # Extensões de fora do repositório (ADR 024): a pasta EXTENSOES_DIR, só leitura, no PYTHONPATH.
+      - ${EXTENSOES_DIR:-./extensoes}:/opt/ia-extensoes:ro
 
   beat:
     build:
@@ -208,6 +222,11 @@ services:
       redis:
         condition: service_healthy
     env_file: .env
+    environment:
+      PYTHONPATH: /opt/ia-extensoes
+    volumes:
+      # Extensões de fora do repositório (ADR 024): a pasta EXTENSOES_DIR, só leitura, no PYTHONPATH.
+      - ${EXTENSOES_DIR:-./extensoes}:/opt/ia-extensoes:ro
 
   # Tempo real do Ultima Agora (workspaces colaborativos): documentos Yjs, presença e papéis (ADR 013/014).
   # Opcional: só sobe com `--profile agora`. Sem ele o Agora funciona, mas cada workspace fica só no navegador.

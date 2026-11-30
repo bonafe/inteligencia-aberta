@@ -21,6 +21,11 @@ services:
     command: python manage.py bootstrap_instancia
     restart: "no"
     env_file: .env
+    environment:
+      PYTHONPATH: /opt/ia-extensoes
+    volumes:
+      # As migrations das extensões ligadas também são aplicadas aqui (ADR 024).
+      - ${EXTENSOES_DIR:-./extensoes}:/opt/ia-extensoes:ro
     depends_on:
       db:
         condition: service_healthy

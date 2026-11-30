@@ -1,8 +1,7 @@
 import tempfile
 from pathlib import Path
 
-from apps.extensoes import dados
-from apps.federacao import blobs
+from apps.extensoes.nucleo import anexar_dados, ler_blob, ler_dados
 
 
 def _motor():
@@ -21,7 +20,7 @@ def _motor():
 
 
 def transcrever(artefato, resultado):
-    if dados.ler(artefato, "transcricao"):
+    if ler_dados(artefato, "transcricao"):
         resultado.ignorado("já transcrito")
         return
     motor = _motor()
@@ -31,10 +30,10 @@ def transcrever(artefato, resultado):
     conteudo = artefato.content
     with tempfile.TemporaryDirectory(prefix="transcricao-") as tmp:
         destino = Path(tmp) / conteudo.get("nome", "midia")
-        destino.write_bytes(blobs.ler_blob(conteudo["bucket"], conteudo["caminho"]))
+        destino.write_bytes(ler_blob(conteudo["bucket"], conteudo["caminho"]))
         texto = motor(str(destino)).strip()
     if not texto:
         resultado.vazio("o áudio não rendeu texto")
         return
-    dados.anexar(artefato, "transcricao", {"texto": texto, "motor": "faster-whisper"})
+    anexar_dados(artefato, "transcricao", {"texto": texto, "motor": "faster-whisper"})
     resultado.ok(f"{len(texto)} caracteres transcritos", caracteres=len(texto))

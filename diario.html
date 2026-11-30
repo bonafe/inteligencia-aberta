@@ -283,6 +283,25 @@
     <div class="container">
         <div class="entries-list">
 
+            <!-- Entrada 39 -->
+            <!-- RASCUNHO: escrito por Claude Code a partir da conversa de 30/11/2026; revisar o texto e remover este aviso antes de publicar. -->
+            <article class="entry-card">
+                <div class="entry-header">
+                    <div class="entry-meta">
+                        <span class="entry-date">30 de novembro de 2026</span>
+                        <span class="entry-sep"></span>
+                        <span class="entry-author">Bonafé &amp; Claude Code</span>
+                    </div>
+                    <h2 class="entry-title">O site estava desatualizado porque o repositório estava grande demais</h2>
+                </div>
+                <div class="entry-body">
+                    <p>A pergunta era simples: o site está em dia? Não estava. Fazia seis semanas que ninguém mexia nele, e nesse tempo entraram os Gastos, a Saúde, o parser por tipo de página, as extensões de fora do repositório e o registro de ferramentas do MCP. Mas a lista do que faltava no site mostrou outra coisa: metade dela não era o projeto, era o uso que eu faço dele. Finanças pessoais e exames de laboratório são domínios meus, e estavam ensinando o núcleo a falar <code>fin:</code> nos próprios testes.</p>
+                    <p>As extensões já existiam havia um mês, mas, morando no mesmo repositório, importavam o que quisessem do núcleo, inclusive funções privadas. Antes de mudá-las de casa, abrimos uma porta: um único módulo com o que uma extensão pode usar do núcleo, e um teste que falha se ela importar qualquer outra coisa. Gastos e Saúde foram para um repositório à parte, com os seus testes, e a instância os recebe por uma pasta montada. Mantivemos os nomes internos das duas, então nenhuma tabela mudou e nenhum lançamento se perdeu. O núcleo agora se testa com uma extensão de mentira, de vocabulário <code>tst:</code>.</p>
+                    <p>O IPED ficou para depois: ele ainda não é extensão, traz um contêiner próprio e o acervo do núcleo depende dele.</p>
+                    <p><em>Um núcleo que não sabe o que é uma fatura é um núcleo que serve para outra pessoa.</em></p>
+                </div>
+            </article>
+
             <!-- Entrada 38 -->
             <!-- RASCUNHO: escrito por Claude Code a partir da conversa de 11/10/2026; revisar o texto e remover este aviso antes de publicar. -->
             <article class="entry-card">
