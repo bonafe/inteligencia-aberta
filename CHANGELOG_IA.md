@@ -2,6 +2,17 @@
 
 Este arquivo documenta as alterações, configurações e implementações feitas por IAs (agentes) neste repositório. O objetivo é manter um histórico unificado e transparente sobre o estado do desenvolvimento, facilitando o onboarding de novas IAs e humanos na base de código.
 
+## [05-12-2026] - Agente da instância, entrada de dispositivos e junção com o núcleo sem domínios
+
+- ADR 026: painel (`services/agente/`) que instala e controla a instância; corrigido o `DATA_DIR` que vazava para o `agora-sync`.
+- ADR 025: entrada de dispositivos no núcleo; a Localização (Overland) foi para `inteligencia-aberta-extensoes`. API de extensões 7.
+- O ADR de segurança pós-quântica passou de 024 para **027** (024 já era "o repositório é o núcleo").
+
+## [04-12-2026] - Segurança pós-quântica: diagnóstico e ADR 027 (proposta)
+
+- `docs/seguranca/pos-quantico.md`: inventário criptográfico, medições de suporte nas imagens atuais, matriz de compatibilidade, ameaças e plano. ADR 027 **proposta**, com pontos em aberto.
+- Nenhum código ou configuração alterado; nada testado em navegadores nem em instância de produção.
+
 ## [14-11-2026] - Reprocessamento retroativo por extensão (ADR 023, fase 5)
 
 - API 5: `EtapaProcessamento.versao`; o núcleo marca em `content["etapas_extensao"]` a versão que terminou `ok`/`vazio`. `rodar_etapa --pendentes [--limite N]` refaz só o que está atrás; novo `manage.py rodar_consumidor` reentrega extrações de página válidas a um consumidor instalado depois. Regra: o que a extensão produz é refazível a partir de alegações e blobs.

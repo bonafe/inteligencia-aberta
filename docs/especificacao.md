@@ -77,6 +77,7 @@ O manifesto e a visão do projeto estão no [`README.md`](../README.md) na raiz 
 |---|---|
 | [`seguranca/classificacao.md`](seguranca/classificacao.md) | Níveis de classificação, enforcement, motor de políticas, auditoria |
 | [`seguranca/compartilhamento.md`](seguranca/compartilhamento.md) | Multi-organização, compartilhamento, revogação, casos de uso |
+| [`seguranca/pos-quantico.md`](seguranca/pos-quantico.md) | Segurança pós-quântica: diagnóstico e plano (ADR 027, proposta) |
 
 ---
 
