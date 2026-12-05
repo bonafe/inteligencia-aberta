@@ -1,0 +1,28 @@
+# Painel da instância (ADR 026). Projeto compose SEPARADO, para o agente nunca desligar a si mesmo.
+# Rodar da raiz do repositório:  docker compose -f docker-compose.agente.yml up -d --build
+# ATENÇÃO: quem entra no painel controla a máquina (ele tem o socket do Docker). Mantenha em loopback ou na VPN.
+name: inteligencia-aberta-agente
+
+services:
+  agente:
+    build: ./services/agente
+    restart: unless-stopped
+    ports:
+      - "${AGENTE_BIND_ADDR:-127.0.0.1}:${AGENTE_PORTA:-8010}:8010"
+    environment:
+      # O repositório no MESMO caminho do host: os volumes relativos do compose resolvem no daemon.
+      IA_REPO: ${IA_REPO:-${PWD}}
+      AGENTE_MODO: ${AGENTE_MODO:-producao}
+      AGENTE_PROJETO: ${AGENTE_PROJETO:-inteligencia-aberta}
+      AGENTE_BIND_ADDR: ${AGENTE_BIND_ADDR:-127.0.0.1}
+      AGENTE_HOSTS: ${AGENTE_HOSTS:-}
+      AGENTE_DATA_DIR: ${AGENTE_DATA_DIR:-${IA_REPO:-${PWD}}/data}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${IA_REPO:-${PWD}}:${IA_REPO:-${PWD}}
+      # Onde a instalação põe os dados; só leitura, para não instalar por cima e medir o disco.
+      - ${AGENTE_DATA_DIR:-${IA_REPO:-${PWD}}/data}:${AGENTE_DATA_DIR:-${IA_REPO:-${PWD}}/data}:ro
+      - estado:/estado
+
+volumes:
+  estado:
