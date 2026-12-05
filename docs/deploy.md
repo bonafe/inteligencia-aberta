@@ -296,6 +296,21 @@ O Caddy obtém o certificado (Let's Encrypt; portas 80/443 abertas para a intern
 
 `POST /entrada/<chave>/` (ADR 025) recebe dados de aparelhos, com token próprio. O projeto espera do host que o aparelho **alcance o portal** (por domínio público ou VPN), de preferência por HTTPS: o token vai no cabeçalho. O Caddy já publica o caminho, limitado a 5 MB; o host precisa estar em `ALLOWED_HOSTS`. Numa instância existente, atualizar exige reconstruir as imagens e rodar o `bootstrap` (migrations e o bucket `inteligencia-aberta-entrada`, que entra no backup junto do Garage).
 
+## Painel da instância (agente)
+
+Opcional (ADR 026). Instala e controla, pelo navegador, o que roda **nesta máquina**. Precisa só de Docker com o plugin compose e do repositório clonado. Da raiz dele:
+
+```bash
+docker compose -f docker-compose.agente.yml up -d --build
+docker compose -f docker-compose.agente.yml logs agente   # código de primeiro acesso
+```
+
+Abra `http://127.0.0.1:8010`. **Quem entra no painel controla a máquina** (ele tem o socket do Docker) e não há TLS próprio: mantenha em loopback (acesso remoto por túnel SSH, `ssh -L 8010:127.0.0.1:8010 <host>`) ou na VPN. Variáveis, no ambiente do comando: `AGENTE_BIND_ADDR`, `AGENTE_PORTA`, `AGENTE_HOSTS` (nomes extras pelos quais o painel é acessado, separados por vírgula), `AGENTE_MODO` (`producao`, padrão, ou `desenvolvimento`; só vale quando não há instância criada para copiar os arquivos) e `AGENTE_PROJETO`.
+
+**Instalação do zero:** sem `.env`, o painel mostra a máquina (CPUs, memória, disco, GPU), sugere o que ligar e cria o `.env` (permissão `0600`) com segredos novos, inclusive `FIELD_ENCRYPTION_KEY`; depois sobe a instância de produção. As formas de acesso: só nesta máquina (HTTP em loopback), rede privada/VPN (HTTP no IP privado informado), HTTPS por um proxy seu (que aponte para `127.0.0.1:8000`; com o Agora, também encaminhe `/agora-sync/` para a 8787, removendo o prefixo) e domínio público (Caddy; o cadastro fica fechado e o usuário `admin` nasce com senha gerada, mostrada uma vez no painel). Os dados vão para `./data`; para outra pasta, defina `AGENTE_DATA_DIR` (caminho absoluto) **ao subir o agente**. Ele recusa instalar se já houver `.env`, contêineres do projeto ou dados de banco/armazenamento. **Guarde uma cópia do `.env` fora da máquina.**
+
+O agente só altera uma instância que use o `.env` da raiz do repositório. Para a automação, sem tela: `docker compose -f docker-compose.agente.yml exec agente python3 -m agente aplicar <arquivo.json>` (o arquivo precisa estar visível no contêiner, por exemplo dentro do repositório; uma chave `instalacao` com `nome`, `acesso`, `endereco`, `email`, `agora`, `ollama` e `modelos` instala quando ainda não há `.env`). Testes: `scripts/testar_agente.sh`.
+
 ## Relação com o cluster
 
 Este documento trata **uma instância completa por host** (stack inteira, dados próprios) — é o único arranjo suportado. O `apps/cluster` (ADR-006, ADR-009, `docs/operacao/escala-multimaquina.md`) é só uma camada por cima: heartbeat e roteamento de LLM entre as máquinas. Replicar **dados** entre instâncias é a federação (ADR-010, ainda em construção).

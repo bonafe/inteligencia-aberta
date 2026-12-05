@@ -234,6 +234,9 @@ services:
     build: ./services/agora-sync
     profiles: ["agora"]
     env_file: .env
+    environment:
+      # O DATA_DIR do .env é um caminho do HOST; sem isto o serviço gravaria fora do volume.
+      DATA_DIR: /data
     volumes:
       - ${DATA_DIR:-./data}/agora-sync:/data
     healthcheck:
