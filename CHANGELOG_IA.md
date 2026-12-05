@@ -2,6 +2,13 @@
 
 Este arquivo documenta as alterações, configurações e implementações feitas por IAs (agentes) neste repositório. O objetivo é manter um histórico unificado e transparente sobre o estado do desenvolvimento, facilitando o onboarding de novas IAs e humanos na base de código.
 
+## [05-12-2026] - PlantaTerra como primeiro app sobre o Inteligência Aberta
+
+- Extensão `ia_plantaterra` (repositório de extensões): o backup do PlantaTerra vira artefatos (projeto `restrito`, ficha de espécie `interno`) e três componentes no Agora usam, por cópia, o mapa e a matriz do próprio app. Nenhuma mudança no código do núcleo.
+- Só por arquivo: envio direto e sincronização ainda não existem.
+- Cada backup fica listado e pode ser baixado; SAFs, linhas e plantios viram tabelas com histórico entre backups (`migrate plantaterra`; reimportar o backup para preenchê-las).
+- No `plantaterra` (v92), restaurar um backup mantém os IDs.
+
 ## [05-12-2026] - Agente da instância, entrada de dispositivos e junção com o núcleo sem domínios
 
 - ADR 026: painel (`services/agente/`) que instala e controla a instância; corrigido o `DATA_DIR` que vazava para o `agora-sync`.
