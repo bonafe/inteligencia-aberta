@@ -109,7 +109,7 @@ O ambiente **Ultima Agora** representa essa visão de interface componível, na 
 
 ### 8. Arquitetura tecnológica e estágio de desenvolvimento
 
-O Inteligência Aberta possui um repositório público no GitHub, distribuído sob licença MIT, com código-fonte, documentação técnica e decisões arquiteturais.
+O Inteligência Aberta possui um repositório público no GitHub, distribuído sob licença GNU AGPL-3.0, com código-fonte, documentação técnica e decisões arquiteturais.
 
 Sua implementação utiliza principalmente Python, Django, FastAPI, PostgreSQL, Redis, Celery, Qdrant, armazenamento de objetos compatível com S3 por meio do Garage, Docker e integração com Ollama para modelos locais.
 
@@ -153,7 +153,7 @@ Seu propósito é transformar essa convicção em uma plataforma aberta, interop
 
 **Projeto:** Inteligência Aberta
 **Repositório:** https://github.com/bonafe/inteligencia-aberta
-**Licença:** MIT
+**Licença:** AGPL-3.0
 **Estágio:** Em desenvolvimento
 
 *Resumo elaborado a partir da documentação do repositório e das diretrizes conceituais do projeto. As capacidades futuras são apresentadas como objetivos, não como funcionalidades já concluídas.*

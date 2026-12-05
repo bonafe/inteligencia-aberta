@@ -54,7 +54,7 @@
 **Quatro dimensões, um nome:**
 
 1. **Fontes abertas** — dados públicos, APIs, OSINT
-2. **Software aberto** — MIT, auditável, redistribuível
+2. **Software aberto** — AGPL-3.0, auditável, redistribuível
 3. **Acesso aberto** — voz, linguagem natural, sem barreira técnica
 4. **Inteligência livre** — *free as in freedom*, não como produto exclusivo
 
@@ -132,7 +132,7 @@ Fontes: APIs públicas · Documentos · Dados privados do usuário
 **Onde estamos:**
 
 - Especificação arquitetural completa
-- Repositório público (MIT)
+- Repositório público (AGPL-3.0)
 - MVP em desenvolvimento: `docker-compose`, execução local
 
 **Para onde vamos:**
@@ -149,7 +149,7 @@ Fontes: APIs públicas · Documentos · Dados privados do usuário
 **Este projeto é aberto — nas quatro dimensões.**
 
 - Repositório: github.com/bonafe/inteligencia-aberta
-- Licença MIT — use, adapte, contribua
+- Licença AGPL-3.0 — use, adapte, contribua
 - Laboratórios de inovação são exatamente o tipo de parceiro que faz isso crescer
 
 > Fechar com a pergunta do slide 2 — agora com resposta.

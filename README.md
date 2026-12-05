@@ -3,7 +3,7 @@
 > Agentes de IA a serviço de cada cidadão — transformando dados públicos e privados em inteligência acionável, rastreável e ética.
 
 [![Status](https://img.shields.io/badge/status-em%20desenvolvimento-yellow)](https://github.com/bonafe/inteligencia-aberta)
-[![Licença](https://img.shields.io/badge/licença-MIT-blue)](LICENSE)
+[![Licença](https://img.shields.io/badge/licença-AGPL--3.0-blue)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 
 ---
@@ -44,7 +44,7 @@ O nome carrega mais de uma camada — e todas são intencionais.
 
 **Fontes abertas** é a origem técnica: dados públicos, APIs governamentais, notícias, documentos de acesso livre. É o significado mais imediato, herdado do OSINT.
 
-**Software aberto** é o modelo de distribuição: licença MIT, repositório público, sem caixa preta. Qualquer cidadão, prefeitura ou governo pode auditar, adaptar e redistribuir.
+**Software aberto** é o modelo de distribuição: licença AGPL-3.0, repositório público, sem caixa preta. Qualquer cidadão, prefeitura ou governo pode auditar, adaptar e redistribuir. Quem modificar e oferecer como serviço pela rede também abre o código.
 
 **Acesso aberto** é o compromisso de interface: voz, linguagem natural, sem exigência de letramento digital. Aberto para o idoso, para quem tem deficiência visual, para o empreendedor que nunca usou uma API.
 
@@ -377,4 +377,4 @@ O uso indevido desta plataforma para vigilância ilegal, assédio ou qualquer fi
 
 ## Licença
 
-Distribuído sob a licença [MIT](LICENSE). © 2026 Fernando Bonafé.
+Distribuído sob a licença [GNU AGPL-3.0](LICENSE). © 2026 Fernando Bonafé. Versões publicadas antes da mudança continuam disponíveis sob MIT.
