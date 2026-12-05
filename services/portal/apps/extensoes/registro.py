@@ -10,8 +10,8 @@ from django.apps import apps
 from django.urls import include, path
 from django.utils.module_loading import import_string
 
-from .contrato import (API_EXTENSOES, Agendamento, Consumidor, EtapaProcessamento, Extensao, FonteIngestao,
-                       ItemMenu, PackUI, TipoDado)
+from .contrato import (API_EXTENSOES, Agendamento, Consumidor, Entrada, EtapaProcessamento, Extensao,
+                       FonteIngestao, ItemMenu, PackUI, TipoDado)
 
 
 @cache
@@ -56,7 +56,7 @@ def _validar_packs(extensao: Extensao) -> None:
 
 
 def _chaves(extensao: Extensao) -> list[str]:
-    return [x.chave for x in (*extensao.fontes, *extensao.etapas, *extensao.agendamentos)]
+    return [x.chave for x in (*extensao.fontes, *extensao.etapas, *extensao.agendamentos, *extensao.entradas)]
 
 
 def _validar_chaves(extensao: Extensao) -> None:
@@ -174,6 +174,14 @@ def etapas_para(artefato) -> list[EtapaProcessamento]:
 
 def agendamentos() -> tuple[Agendamento, ...]:
     return tuple(a for e in extensoes() for a in e.agendamentos)
+
+
+def entradas() -> tuple[Entrada, ...]:
+    return tuple(x for e in extensoes() for x in e.entradas)
+
+
+def entrada(chave: str) -> Entrada | None:
+    return next((x for x in entradas() if x.chave == chave), None)
 
 
 def packs() -> tuple[PackUI, ...]:

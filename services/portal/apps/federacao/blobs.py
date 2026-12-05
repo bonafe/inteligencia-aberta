@@ -63,3 +63,13 @@ def gravar_arquivo(bucket: str, caminho: str, origem, tipo: str = "application/o
     tamanho = os.path.getsize(origem)
     with open(origem, "rb") as fh:
         _cliente().put_object(bucket, caminho, fh, length=tamanho, part_size=PARTE_ENVIO, content_type=tipo)
+
+
+# ── entrada de dispositivos (ADR 025) ────────────────────────────────────────
+
+#: O corpo bruto do que os aparelhos enviaram: é dele que as extensões reconstroem o que projetam.
+BUCKET_ENTRADA = "inteligencia-aberta-entrada"
+
+
+def apagar_blob(bucket: str, caminho: str) -> None:
+    _cliente().remove_object(bucket, caminho)

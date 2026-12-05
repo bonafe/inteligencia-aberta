@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 
 from .forms import RegistrationForm
 from .membros import PAPEIS_CONCEDIVEIS, ErroMembro, adicionar_membro
@@ -117,4 +118,36 @@ def membros(request, org_id=None):
         "workspaces": Workspace.objects.filter(organization=org, archived_at__isnull=True).order_by("title"),
         "papeis": [(p.value, p.label) for p in PAPEIS_CONCEDIVEIS],
         "papeis_workspace": [(v, l) for v, l in Workspace.Role.choices if v != "owner"],
+    })
+
+
+@login_required
+def dispositivos(request):
+    """Cada pessoa cria e revoga os tokens dos próprios aparelhos (ADR 025). O token só aparece uma vez."""
+    from apps.extensoes import registro
+
+    from . import dispositivos as D
+    from .models import TokenDispositivo
+
+    novo = None
+    if request.method == "POST":
+        try:
+            if request.POST.get("revogar"):
+                token = get_object_or_404(TokenDispositivo, pk=request.POST["revogar"], user=request.user)
+                D.revogar(token, request.user)
+                messages.success(request, f"Token de “{token.nome}” revogado.")
+                return redirect("dispositivos")
+            org = get_object_or_404(orgs_do_usuario(request.user), pk=request.POST.get("organizacao"))
+            token, segredo = D.criar(request.user, org, request.POST.get("nome", ""), request.POST.get("escopo", ""))
+        except D.ErroDispositivo as erro:
+            messages.error(request, str(erro))
+        else:
+            novo = {"token": token, "segredo": segredo,
+                    "url": request.build_absolute_uri(reverse("entrada", args=[token.escopo]))}
+
+    return render(request, "accounts/dispositivos.html", {
+        "novo": novo,
+        "tokens": TokenDispositivo.objects.filter(user=request.user).select_related("organization"),
+        "organizacoes": orgs_do_usuario(request.user).order_by("name"),
+        "entradas": registro.entradas(),
     })

@@ -45,6 +45,14 @@
 		reverse_proxy orchestrator:8001
 	}
 
+	# Entrada de dispositivos (Bearer próprio, ADR 025): lotes pequenos.
+	handle /entrada/* {
+		request_body {
+			max_size 5MB
+		}
+		reverse_proxy portal:8000
+	}
+
 	# Todo o resto é o portal (inclui o WebSocket do painel de eventos).
 	handle {
 		reverse_proxy portal:8000

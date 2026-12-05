@@ -6,6 +6,7 @@ from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from apps.accounts.serializers import TenantTokenObtainPairSerializer
 from apps.cluster.gateway import ChatCompletionsView
 from apps.extensoes import registro as extensoes
+from apps.extensoes.entrada import EntradaView
 from config.health import health
 
 urlpatterns = [
@@ -34,6 +35,8 @@ urlpatterns = [
     path("cluster/", include("apps.cluster.urls")),
     path("federacao/", include("apps.federacao.urls")),
     path("agora/", include("apps.agora.urls")),
+    # Entrada de dispositivos (ADR 025): Bearer de TokenDispositivo, sem sessão.
+    path("entrada/<str:chave>/", EntradaView.as_view(), name="entrada"),
     # Extensões de domínio (ADR 022), montadas pelo prefixo que cada uma declara.
     *extensoes.urlpatterns(),
 ]

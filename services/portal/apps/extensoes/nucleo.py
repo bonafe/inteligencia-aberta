@@ -17,6 +17,7 @@ from importlib import import_module
 _NOMES: dict[str, tuple[str, str]] = {
     # ── modelos ──────────────────────────────────────────────────────────────
     "Organization": ("apps.accounts.models", "Organization"),
+    "TokenDispositivo": ("apps.accounts.models", "TokenDispositivo"),
     "Artifact": ("apps.artifacts.models", "Artifact"),
     "AuditLog": ("apps.artifacts.models", "AuditLog"),
     "Claim": ("apps.artifacts.models", "Claim"),
@@ -36,6 +37,10 @@ _NOMES: dict[str, tuple[str, str]] = {
     "artefatos_visiveis": ("apps.extensoes.dominio", "artefatos_visiveis"),
     # ── conteúdo capturado ───────────────────────────────────────────────────
     "ler_blob": ("apps.federacao.blobs", "ler_blob"),
+    "gravar_blob": ("apps.federacao.blobs", "gravar_blob"),
+    "apagar_blob": ("apps.federacao.blobs", "apagar_blob"),
+    "BUCKET_ENTRADA": ("apps.federacao.blobs", "BUCKET_ENTRADA"),
+    "hash_ni": ("config.conteudo_hash", "hash_ni"),
     "html_do_mhtml": ("apps.artifacts.tasks", "_html_do_mhtml"),
     "dom_parser": ("apps.artifacts.extractors.dom_parser", None),
     "parse_valor": ("apps.artifacts.extractors.valores", "parse_valor"),

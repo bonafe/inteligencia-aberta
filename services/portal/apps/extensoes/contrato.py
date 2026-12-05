@@ -15,7 +15,8 @@ from dataclasses import dataclass, field
 #: Versão do contrato de extensões que este núcleo oferece (ADR 023). Sobe quando o manifesto
 #: ganha algo que uma extensão pode exigir; a extensão declara em `requer_api` o mínimo de que precisa.
 #: 6: `apps.extensoes.nucleo`, a única porta da extensão para o núcleo (ADR 024).
-API_EXTENSOES = 6
+#: 7: `Entrada` de dispositivos (ADR 025), com token e blobs na porta.
+API_EXTENSOES = 7
 
 #: Os mesmos valores de `Artifact.ClassificationLevel`, em ordem crescente.
 NIVEIS = ("publico", "interno", "restrito", "confidencial")
@@ -139,6 +140,20 @@ class Agendamento:
 
 
 @dataclass(frozen=True)
+class Entrada:
+    """Um endereço em que um aparelho ou programa de fora entrega dados (API 6, ADR 025).
+
+    O núcleo monta `POST /entrada/<chave>/`, autentica o `TokenDispositivo` daquela chave e limita o
+    corpo; a extensão só recebe `receber(token, corpo: bytes) -> (status_http, dict)`, com
+    `token.user` e `token.organization` já conferidos. `receber` é `"pacote.modulo.funcao"`, tem de
+    ser idempotente (aparelhos reenviam) e só deve responder 2xx depois de gravar."""
+
+    chave: str
+    rotulo: str
+    receber: str
+
+
+@dataclass(frozen=True)
 class PackUI:
     """Componentes `ia-*` que a extensão traz para o Ultima Agora.
 
@@ -176,6 +191,7 @@ class Extensao:
     #: (o componente lê com `this.domain.get('/<nome>/…')`). Isolar por organização é da view
     #: (`apps.extensoes.dominio.artefatos_visiveis`).
     dominio_urls: str = ""
+    entradas: tuple[Entrada, ...] = field(default_factory=tuple)
 
     def tipo(self, nome: str) -> TipoDado | None:
         return next((t for t in self.tipos if t.nome == nome), None)
