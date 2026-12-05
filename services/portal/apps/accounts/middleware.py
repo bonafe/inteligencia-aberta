@@ -35,6 +35,7 @@ class LoginRequiredMiddleware:
         "/federacao/convite/aceitar/",   # enrolamento entre instâncias (assinatura + token do convite)
         "/federacao/controle/",          # canal de controle entre instâncias (assinatura de par confirmado)
         "/v1/chat/completions",          # gateway OpenAI-compatível (Bearer LLM_GATEWAY_TOKEN)
+        "/entrada/",                     # entrada de dispositivos (Bearer de TokenDispositivo, ADR 025)
         "/api/schema/",                  # documentação da API (drf-spectacular) —
         "/api/docs/",                    # pública por decisão: só descreve os
         "/api/redoc/",                   # endpoints, não expõe dado nenhum.

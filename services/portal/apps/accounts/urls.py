@@ -9,5 +9,6 @@ urlpatterns = [
     path("registro/", views.registro, name="registro"),
     path("membros/", views.membros, name="membros"),
     path("membros/<uuid:org_id>/", views.membros, name="membros"),
+    path("dispositivos/", views.dispositivos, name="dispositivos"),
     path("", views.dashboard, name="dashboard"),
 ]

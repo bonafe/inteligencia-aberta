@@ -74,7 +74,7 @@ def test_bootstrap_cria_superusuario_com_organizacao(monkeypatch, s3_falso):
     assert user.is_superuser and user.is_staff
     assert Membership.objects.filter(user=user, role=Membership.Role.OWNER).exists()
     criados = [c.args[0] for c in s3_falso.make_bucket.call_args_list]
-    assert criados == ["inteligencia-aberta-mhtml", "inteligencia-aberta-acervo"]
+    assert criados == ["inteligencia-aberta-mhtml", "inteligencia-aberta-acervo", "inteligencia-aberta-entrada"]
 
 
 def test_bootstrap_e_idempotente(monkeypatch, s3_falso):
@@ -88,7 +88,7 @@ def test_bootstrap_e_idempotente(monkeypatch, s3_falso):
 
     assert User.objects.count() == 1
     assert User.objects.get(username="dono").password == senha_antes
-    assert s3_falso.make_bucket.call_count == 2   # os dois da primeira rodada; a segunda não cria nada
+    assert s3_falso.make_bucket.call_count == 3   # os três da primeira rodada; a segunda não cria nada
 
 
 def test_bootstrap_nao_cria_superusuario_se_ja_ha_usuarios(monkeypatch, s3_falso):

@@ -55,6 +55,32 @@ class Membership(models.Model):
         return f"{self.user} → {self.organization} ({self.role})"
 
 
+class TokenDispositivo(models.Model):
+    """Credencial de longa duração de um aparelho ou programa que só **envia** dados (ADR 025).
+
+    Vale para uma única entrada (`escopo` = `Entrada.chave` de uma extensão), age em nome de um
+    usuário numa organização e não dá acesso a leitura nenhuma. Do token só se guarda o SHA-256.
+    Nunca é apagado: revoga-se, e o que ele enviou continua rastreável.
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    organization = models.ForeignKey(Organization, on_delete=models.PROTECT, related_name="tokens_dispositivo")
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="tokens_dispositivo")
+    nome = models.CharField(max_length=80)
+    escopo = models.CharField(max_length=100)
+    token_hash = models.CharField(max_length=64, unique=True)
+    criado_em = models.DateTimeField(auto_now_add=True)
+    ultimo_uso_em = models.DateTimeField(null=True, blank=True)
+    revogado_em = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "accounts_token_dispositivo"
+        ordering = ["-criado_em"]
+
+    def __str__(self):
+        return f"{self.nome} ({self.escopo})"
+
+
 class Team(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     name = models.CharField(max_length=255)

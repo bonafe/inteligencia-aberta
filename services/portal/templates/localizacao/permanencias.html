@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Localização — Inteligência Aberta{% endblock %}
+
+{% block content %}
+<h1>Onde estive <span class="conf">confidencial</span></h1>
+{% include "localizacao/_topo.html" %}
+<p class="menor">
+  Só você vê a sua trilha. Último envio: {{ ultimo_lote.recebido_em|date:"d/m/Y H:i"|default:"nenhum" }};
+  ponto mais recente: {{ ultimo_ponto.instante|date:"d/m/Y H:i"|default:"nenhum" }}.
+</p>
+<div class="bloco">
+  <table class="t">
+    <tr><th>Dia</th><th>Das</th><th>Até</th><th>Lugar</th><th>Dar nome</th></tr>
+    {% for l in linhas %}
+    <tr>
+      <td>{{ l.dia|date:"D d/m" }}</td>
+      <td>{{ l.p.inicio|date:"H:i" }}</td>
+      <td>{{ l.p.fim|date:"d/m H:i" }}</td>
+      <td>{{ l.nome|default:"sem nome" }} <div class="menor">{{ l.p.lat|stringformat:".5f" }}, {{ l.p.lon|stringformat:".5f" }}</div></td>
+      <td><form method="post">{% csrf_token %}<input type="hidden" name="permanencia" value="{{ l.p.pk }}">
+        <input name="nome" maxlength="200" required><button type="submit">Salvar</button></form></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">Nenhuma permanência ainda. Ligue um aparelho em Dispositivos.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

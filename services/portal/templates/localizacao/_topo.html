@@ -1,0 +1,22 @@
+<style>
+  .bloco { background:#fff; color:#111827; border:1px solid #e5e7eb; border-radius:8px; padding:1.25rem 1.5rem; margin-top:1.25rem; }
+  table.t { width:100%; border-collapse:collapse; font-size:.86rem; }
+  table.t th, table.t td { text-align:left; padding:.35rem .5rem; border-top:1px solid #f1f5f9; vertical-align:top; }
+  .conf { font-size:.72rem; padding:.1rem .45rem; border-radius:999px; background:#fef2f2; color:#991b1b; }
+  .menor { font-size:.78rem; color:#64748b; }
+  table.t form { display:inline-block; margin:0 .4rem .3rem 0; }
+</style>
+<p class="menor">
+  <a href="{% url 'localizacao:permanencias' %}?organizacao={{ org.pk }}">Onde estive</a>
+  · <a href="{% url 'localizacao:gastos' %}?organizacao={{ org.pk }}">Onde gastei</a>
+  · <a href="{% url 'dispositivos' %}">Ligar um aparelho</a>
+</p>
+{% if organizacoes|length > 1 %}
+<form method="get">
+  <label>Organização
+    <select name="organizacao" onchange="this.form.requestSubmit()">
+      {% for o in organizacoes %}<option value="{{ o.pk }}" {% if o.pk == org.pk %}selected{% endif %}>{{ o.name }}</option>{% endfor %}
+    </select>
+  </label>
+</form>
+{% endif %}

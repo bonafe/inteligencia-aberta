@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     # Extensões de domínio (ADR 022): tirar daqui desliga rotas, menu e consumidores.
     "apps.financeiro.apps.FinanceiroConfig",
     "apps.saude.apps.SaudeConfig",
+    "apps.localizacao.apps.LocalizacaoConfig",
 ]
 
 # Extensões de fora do repositório, escolhidas pelo administrador da instância (ADR 023):

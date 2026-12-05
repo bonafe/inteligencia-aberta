@@ -286,6 +286,10 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile public
 
 O Caddy obtém o certificado (Let's Encrypt; portas 80/443 abertas para a internet) e publica **apenas** o portal, `/api/v1/capture/*` e, para o Agora em tempo real, o WebSocket `/agora-sync/*`. Os canais serviço-a-serviço (`/artifacts/api/v1/artefatos/`, `/eventos/api/v1/ingest/`) são bloqueados no proxy com 404. Ver `infra/caddy/Caddyfile`.
 
+## Entrada de dispositivos
+
+`POST /entrada/<chave>/` (ADR 025) recebe dados de aparelhos, com token próprio. O projeto espera do host que o aparelho **alcance o portal** (por domínio público ou VPN), de preferência por HTTPS: o token vai no cabeçalho. O Caddy já publica o caminho, limitado a 5 MB; o host precisa estar em `ALLOWED_HOSTS`. Numa instância existente, atualizar exige reconstruir as imagens e rodar o `bootstrap` (migrations e o bucket `inteligencia-aberta-entrada`, que entra no backup junto do Garage).
+
 ## Relação com o cluster
 
 Este documento trata **uma instância completa por host** (stack inteira, dados próprios) — é o único arranjo suportado. O `apps/cluster` (ADR-006, ADR-009, `docs/operacao/escala-multimaquina.md`) é só uma camada por cima: heartbeat e roteamento de LLM entre as máquinas. Replicar **dados** entre instâncias é a federação (ADR-010, ainda em construção).

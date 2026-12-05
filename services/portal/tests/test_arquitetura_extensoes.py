@@ -41,8 +41,13 @@ def test_nucleo_nao_cita_a_extensao(extensao, config):
     ]
     if extensao.prefixo_url:
         proibidos.append(re.compile(rf"""['"`]/{re.escape(extensao.prefixo_url)}"""))  # "/gastos/..."
+    # Uma extensão pode usar outra **declarando-a** em `dependencias` (ADR 023); o núcleo, nunca.
+    dependentes = [PORTAL / Path(*c.name.split(".")) for e, c in _extensoes_instaladas() if extensao.nome in e.dependencias]
+    dependentes += [PORTAL / "templates" / c.label for e, c in _extensoes_instaladas() if extensao.nome in e.dependencias]
     citacoes = []
     for arquivo in _arquivos_do_nucleo(config.name, config.label):
+        if any(pasta in arquivo.parents for pasta in dependentes):
+            continue
         if arquivo.name == "base.py" and arquivo.parent.name == "settings":
             continue            # INSTALLED_APPS é onde a extensão é ligada
         for n, linha in enumerate(arquivo.read_text(encoding="utf-8").splitlines(), 1):

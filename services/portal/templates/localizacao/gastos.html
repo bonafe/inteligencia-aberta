@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Onde gastei — Inteligência Aberta{% endblock %}
+
+{% block content %}
+<h1>Onde gastei <span class="conf">confidencial</span></h1>
+{% include "localizacao/_topo.html" %}
+<p class="menor">
+  A fatura e o extrato trazem a data, não a hora: abaixo estão os lugares em que você ficou naquele dia.
+  Escolha o certo; as próximas compras no mesmo estabelecimento já o sugerem. Compras pela internet não têm lugar.
+</p>
+<form method="get">
+  <input type="hidden" name="organizacao" value="{{ org.pk }}">
+  <label>Mês <input type="month" name="mes" value="{{ mes }}"></label> <button type="submit">Ver</button>
+</form>
+<div class="bloco">
+  <table class="t">
+    <tr><th>Data</th><th>Gasto</th><th>Valor</th><th>Onde você esteve</th></tr>
+    {% for l in linhas %}
+    <tr>
+      <td>{{ l.movimento.data|date:"d/m" }}</td>
+      <td>{{ l.movimento.descricao }}</td>
+      <td>{{ l.movimento.gasto|default:"—" }}</td>
+      <td>
+        {% for c in l.candidatos %}
+        <form method="post">{% csrf_token %}
+          <input type="hidden" name="movimento" value="{{ l.movimento.pk }}">
+          <input type="hidden" name="permanencia" value="{{ c.permanencia.pk }}">
+          <button type="submit" title="Foi aqui">{% if c.sugerido %}✔ {% endif %}{{ c.nome|default:"sem nome" }} · {{ c.permanencia.inicio|date:"H:i" }}–{{ c.permanencia.fim|date:"H:i" }}</button>
+        </form>
+        {% empty %}<span class="menor">sem registro de localização no dia</span>{% endfor %}
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4">Nenhum gasto neste mês.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

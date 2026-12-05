@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Dispositivos — Inteligência Aberta{% endblock %}
+
+{% block content %}
+<style>
+  .bloco { background:#fff; color:#111827; border:1px solid #e5e7eb; border-radius:8px; padding:1.25rem 1.5rem; margin-top:1.25rem; }
+  .bloco code { word-break:break-all; }
+  table.t { width:100%; border-collapse:collapse; font-size:.86rem; }
+  table.t th, table.t td { text-align:left; padding:.35rem .5rem; border-top:1px solid #f1f5f9; }
+</style>
+
+<h1>Dispositivos</h1>
+<p>Um token deixa um aparelho ou programa <strong>enviar</strong> dados em seu nome. Ele não permite ler nada e pode ser revogado.</p>
+
+{% for m in messages %}<p class="bloco">{{ m }}</p>{% endfor %}
+
+{% if novo %}
+<div class="bloco">
+  <p><strong>Copie agora: o token não será mostrado de novo.</strong></p>
+  <p>Endereço: <code>{{ novo.url }}</code></p>
+  <p>Token: <code>{{ novo.segredo }}</code></p>
+</div>
+{% endif %}
+
+<div class="bloco">
+  {% if entradas %}
+  <form method="post">
+    {% csrf_token %}
+    <label>Nome <input name="nome" required maxlength="80" placeholder="meu telefone"></label>
+    <label>Entrada <select name="escopo">{% for e in entradas %}<option value="{{ e.chave }}">{{ e.rotulo }}</option>{% endfor %}</select></label>
+    <label>Organização <select name="organizacao">{% for o in organizacoes %}<option value="{{ o.pk }}">{{ o.name }}</option>{% endfor %}</select></label>
+    <button type="submit">Criar token</button>
+  </form>
+  {% else %}
+  <p>Nenhuma extensão instalada aceita envio de aparelhos.</p>
+  {% endif %}
+</div>
+
+<div class="bloco">
+  <table class="t">
+    <tr><th>Nome</th><th>Entrada</th><th>Organização</th><th>Último envio</th><th></th></tr>
+    {% for t in tokens %}
+    <tr>
+      <td>{{ t.nome }}</td><td>{{ t.escopo }}</td><td>{{ t.organization.name }}</td>
+      <td>{{ t.ultimo_uso_em|date:"d/m/Y H:i"|default:"—" }}</td>
+      <td>{% if t.revogado_em %}revogado{% else %}
+        <form method="post">{% csrf_token %}<button name="revogar" value="{{ t.pk }}">Revogar</button></form>{% endif %}</td>
+    </tr>
+    {% empty %}<tr><td colspan="5">Nenhum token.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}
