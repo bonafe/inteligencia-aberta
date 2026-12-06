@@ -16,3 +16,6 @@ STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 }
+
+# Passkey em desenvolvimento: aceita http://localhost (em produção exige HTTPS).
+MFA_WEBAUTHN_ALLOW_INSECURE_ORIGIN = True

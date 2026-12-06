@@ -32,6 +32,7 @@
       {% endif %}
       <button type="submit" class="btn btn-primary" style="width:100%;">Criar conta</button>
     </form>
+    {% include "accounts/_provedores.html" with acao="Criar conta" %}
     {% if not primeiro_usuario %}
     <p style="margin-top:1.25rem;font-size:.875rem;text-align:center;">
       Já tem conta? <a href="{% url 'login' %}">Entrar</a>

@@ -25,6 +25,7 @@ class LoginRequiredMiddleware:
         "/entrar/",
         "/sair/",
         "/registro/",
+        "/contas/",                      # allauth (ADR 028): entrar por código, provedores, confirmar e-mail; as telas de gestão exigem sessão por conta própria
         "/admin/",                       # autenticação própria do admin (is_staff)
         "/static/",
         "/agora/precache.json",          # lista de estáticos do app (nomes de arquivo, nenhum dado)

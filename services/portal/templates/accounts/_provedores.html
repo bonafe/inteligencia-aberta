@@ -1,0 +1,19 @@
+{% load socialaccount %}
+{% get_providers as provedores_sociais %}
+{% if provedores_sociais %}
+<div style="margin-top:1rem;display:grid;gap:.5rem;">
+  {% for p in provedores_sociais %}
+  <form method="post" action="{% provider_login_url p process=processo|default:'login' %}">
+    {% csrf_token %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <button type="submit" class="btn" style="width:100%;border:1px solid #d1d5db;background:#fff;color:#1a1a2e;">
+      {{ acao|default:"Entrar" }} com {{ p.name }}
+    </button>
+  </form>
+  {% endfor %}
+</div>
+<p style="margin-top:.6rem;font-size:.78rem;color:#6b7280;">
+  Entrar por um provedor avisa a ele que você usa esta instância. Guardamos só a prova de que a conta é sua,
+  não o acesso a ela.
+</p>
+{% endif %}

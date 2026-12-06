@@ -21,6 +21,8 @@ A autenticação usa **cinco mecanismos**, cada um na fronteira em que é adequa
 
 **Isolamento de tenant:** as views que servem dados (`ArtifactGalleryView`, `ServeMHTMLView`, `ArtifactContentView`) filtram por `tenant__in=orgs_do_usuario(request.user)` (`apps/accounts/views.py::orgs_do_usuario`, deriva as organizações via `Membership`). Artefato de outra organização retorna **404** (não 403 — não vaza existência).
 
+**Identidades (ADR 028).** O login por senha não é mais a única porta: o django-allauth (sob `/contas/`, na allowlist porque faz a própria verificação) acrescenta e-mails verificados, entrada por código enviado ao e-mail, provedores externos e passkey, tudo ligado à **mesma** conta. Regras: nada se une por e-mail igual; juntar ou tirar identidade pede autenticar de novo; guarda-se a prova de identidade (`uid`), não o token do provedor; `REGISTRO_ABERTO=false` vale também para o cadastro por provedor; adicionar, confirmar e remover identidade grava `AuditLog` (`identidade.*`, com o e-mail mascarado). O JWT da extensão (abaixo) segue só por usuário e senha.
+
 ### 2. JWT — extensão Chrome → orchestrator
 
 A extensão não tem sessão de browser com o orchestrator, e a identidade não pode ser auto-declarada (era o buraco anterior: `user_id`/`tenant_id` eram texto livre no popup). O fluxo:

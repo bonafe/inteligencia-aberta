@@ -12,6 +12,7 @@ qdrant-client==1.9.2
 anthropic>=0.40.0
 cryptography>=42.0
 requests>=2.32.0
+django-allauth[socialaccount,mfa]==65.23.1
 djangorestframework==3.18.3
 djangorestframework-simplejwt==5.5.1
 drf-spectacular==0.30.0

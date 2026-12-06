@@ -6,3 +6,8 @@ class AccountsConfig(AppConfig):
     name = "apps.accounts"
     label = "accounts"
     verbose_name = "Contas e Organizações"
+
+    def ready(self):
+        from .identidades import conectar_sinais
+
+        conectar_sinais()

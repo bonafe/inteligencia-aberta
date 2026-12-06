@@ -1,3 +1,4 @@
+from allauth.account.utils import setup_user_email
 from django.conf import settings
 from django.contrib.auth import get_user_model, login
 from django.contrib import messages
@@ -10,7 +11,7 @@ from .forms import RegistrationForm
 from .membros import PAPEIS_CONCEDIVEIS, ErroMembro, adicionar_membro
 from .models import Membership, Organization
 from .permissoes import exige_admin, orgs_onde_e_admin
-from .services import criar_organizacao_individual
+from .services import cadastro_permitido, finalizar_cadastro
 
 
 def orgs_do_usuario(user):
@@ -28,30 +29,27 @@ def registro(request):
         return redirect("dashboard")
     User = get_user_model()
     # Fechado depois do primeiro usuário: numa instância exposta, estranhos não
-    # podem criar conta (e organização) por conta própria. Vale para GET e POST.
+    # podem criar conta (e organização) por conta própria. Vale para GET e POST,
+    # e também para o cadastro por provedor (ver adapters.py).
     primeiro_usuario = not User.objects.exists()
-    if not settings.REGISTRO_ABERTO and not primeiro_usuario:
+    if not cadastro_permitido():
         return render(request, "accounts/registro_fechado.html", status=403)
     if request.method == "POST":
         form = RegistrationForm(request.POST)
         if form.is_valid():
             user = form.save(commit=False)
             user.email = form.cleaned_data["email"]
-
-            # Regra de especificação (Fase 0): o primeiro usuário a se cadastrar
-            # no sistema vira superusuário. Isso faz o próprio registro bootstrapar
-            # o admin — quem instala o sistema não precisa rodar
-            # `manage.py createsuperuser` à parte. O risco aceito é operacional,
-            # não de código: quem sobe o ambiente deve criar sua conta antes de
-            # expor a porta do portal publicamente (mesma janela de setup que
-            # qualquer app self-hosted com bootstrap por primeiro-usuário).
-            if primeiro_usuario or not User.objects.exists():
-                user.is_staff = True
-                user.is_superuser = True
-
             user.save()
-            criar_organizacao_individual(user)
-            login(request, user)
+            # O primeiro usuário vira administrador e todos ganham uma organização só sua
+            # (finalizar_cadastro). O risco aceito é operacional: quem sobe o ambiente deve
+            # criar sua conta antes de expor a porta do portal (ADR 007).
+            finalizar_cadastro(user)
+            # O e-mail entra como identidade **não verificada**; o link de confirmação vai por
+            # e-mail (ou para o log do portal, se a instância não tem SMTP).
+            principal = setup_user_email(request, user, [])
+            if principal is not None:
+                principal.send_confirmation(request, signup=True)
+            login(request, user, backend="django.contrib.auth.backends.ModelBackend")
             return redirect("dashboard")
     else:
         form = RegistrationForm()
@@ -68,6 +66,13 @@ class EntrarView(LoginView):
     para o cadastro, onde o primeiro usuário vira o administrador."""
 
     template_name = "accounts/login.html"
+
+    def get_context_data(self, **kwargs):
+        from allauth.mfa import app_settings as mfa
+
+        ctx = super().get_context_data(**kwargs)
+        ctx["passkey"] = bool(getattr(mfa, "PASSKEY_LOGIN_ENABLED", False))
+        return ctx
 
     def dispatch(self, request, *args, **kwargs):
         if not request.user.is_authenticated and not get_user_model().objects.exists():
@@ -150,4 +155,27 @@ def dispositivos(request):
         "tokens": TokenDispositivo.objects.filter(user=request.user).select_related("organization"),
         "organizacoes": orgs_do_usuario(request.user).order_by("name"),
         "entradas": registro.entradas(),
+    })
+
+
+@login_required
+def identidades(request):
+    """Minhas identidades (ADR 028): tudo com que a pessoa prova quem é, num lugar só.
+
+    A gestão em si (adicionar e-mail, conectar provedor, cadastrar passkey) é das telas do
+    django-allauth em /contas/, que pedem a senha de novo; aqui se lê o conjunto e se leva até lá.
+    """
+    from allauth.socialaccount.adapter import get_adapter as adapter_social
+
+    from . import identidades as I
+
+    provedores = [
+        {"id": p.id, "nome": p.name} for p in adapter_social().list_providers(request)
+    ]
+    dados = I.listar(request.user)
+    return render(request, "accounts/identidades.html", {
+        **dados,
+        "provedores": provedores,
+        "formas": I.formas_de_entrar(request.user),
+        "smtp": bool(settings.EMAIL_HOST),
     })

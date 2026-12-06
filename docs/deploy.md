@@ -332,6 +332,16 @@ O **cadastro é aberto**. O **primeiro** usuário a se cadastrar vira o administ
 - **Pôr duas pessoas na mesma organização** (para compartilharem workspaces do Agora e os dados da organização): a segunda pessoa se cadastra em `/registro/` (ou o administrador cria a conta em `/admin/`, se o cadastro estiver fechado) e o dono/administrador da organização a adiciona em **`/membros/`** pelo nome de usuário, com o papel na organização e, se quiser, um workspace. Sem convite por e-mail. Remover ou rebaixar membro continua no `/admin/` (Memberships).
 - **Instância que já tem um usuário que não deveria existir** (por exemplo um dono criado pelo bootstrap): ou se entra com ele e se cria o resto, ou se apaga esse usuário (`docker compose exec portal python manage.py shell`, `User.objects.get(username="...").delete()` — **apaga também a organização e os dados dele**) e o próximo cadastro vira o administrador; ou se promove a conta certa: `User.objects.filter(username="...").update(is_staff=True, is_superuser=True)`.
 
+## Identidades de login (e-mail, provedores, passkey)
+
+Cada pessoa pode juntar **várias identidades à mesma conta** e entrar por qualquer uma (ADR 028; tela `/identidades/`). Tudo é opcional e desligado por padrão, exceto o e-mail.
+
+- **E-mail.** Sem `EMAIL_HOST` a instância não envia nada: links de confirmação e códigos de entrada saem **só no log do portal** (`docker compose logs portal`). A tela de identidades avisa disso. Com SMTP (`EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `DEFAULT_FROM_EMAIL`) a pessoa recebe o link de confirmação ao se cadastrar e pode **entrar com um código enviado ao e-mail** (só a endereços verificados). O cadastro por senha continua entrando sem confirmar o e-mail, para a instância funcionar sem SMTP.
+- **Provedores (Google, LinkedIn, Instagram, TikTok).** Cada instância registra o **próprio aplicativo** no provedor e define `<PROVEDOR>_CLIENT_ID` e `<PROVEDOR>_SECRET` no `.env`; a URL de retorno é `https://SEU-DOMINIO/contas/<provedor>/login/callback/` (`google`, `linkedin_oauth2`, `instagram`, `tiktok`). Sem as duas variáveis o provedor nem existe. Entrar por um provedor avisa a ele que a pessoa usa esta instância; guardamos só a prova de identidade, **não** o token de acesso. **Limite honesto:** só o Google e o LinkedIn estão exercitados como padrão estável; o login do Instagram passa pela Meta (revisão de aplicativo) e o do TikTok pelo Login Kit, e ambos mudam com frequência — confira no provedor antes de prometer a alguém.
+- **Passkey.** Entrar com a biometria do aparelho; exige HTTPS (ou `localhost`). Cadastra-se em `/identidades/` → passkeys.
+- **Nada se une sozinho.** Se o e-mail do provedor já existe em outra conta, a pessoa **não** entra nela: entra pela conta original e conecta o provedor em `/identidades/`. `REGISTRO_ABERTO=false` fecha também o cadastro por provedor.
+- **Extensão do navegador** ainda autentica por usuário e senha (`/api/v1/token/`): quem entrou só por provedor precisa **definir uma senha** em `/identidades/`.
+
 ## Extensão do Chrome
 
 No popup, campo **Instância (URL)**: `https://ia.exemplo.com.br`. Vazio = ambiente local (`localhost`). O Chrome pede permissão para o domínio no login.

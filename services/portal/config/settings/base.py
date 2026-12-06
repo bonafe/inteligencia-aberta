@@ -55,6 +55,20 @@ from config.extensoes_externas import apps_das_extensoes  # noqa: E402
 
 INSTALLED_APPS += [a for a in apps_das_extensoes(os.environ.get("EXTENSOES", "")) if a not in INSTALLED_APPS]
 
+# Identidades de login (ADR 028): e-mails verificados, entrar por código, provedores externos e
+# passkey, tudo pelo django-allauth, sob /contas/. Um provedor só entra se a instância tiver as
+# credenciais do aplicativo dela (config/identidades.py); sem elas ele nem existe.
+from config.identidades import apps_dos_provedores, provedores_configurados  # noqa: E402
+
+SOCIALACCOUNT_PROVIDERS = provedores_configurados(os.environ)
+INSTALLED_APPS += [
+    "allauth",
+    "allauth.account",
+    "allauth.socialaccount",
+    "allauth.mfa",
+    *apps_dos_provedores(SOCIALACCOUNT_PROVIDERS),
+]
+
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     # Serve os estáticos a partir do próprio processo ASGI. Sem isto, o daphne
@@ -71,6 +85,7 @@ MIDDLEWARE = [
     "apps.accounts.middleware.LoginRequiredMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "allauth.account.middleware.AccountMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -137,6 +152,43 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LOGIN_URL = "/entrar/"
 LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "/entrar/"
+
+# ── Identidades (ADR 028) ────────────────────────────────────────────────────
+AUTHENTICATION_BACKENDS = [
+    "django.contrib.auth.backends.ModelBackend",
+    "allauth.account.auth_backends.AuthenticationBackend",
+]
+ACCOUNT_ADAPTER = "apps.accounts.adapters.ContaAdapter"
+SOCIALACCOUNT_ADAPTER = "apps.accounts.adapters.ContaSocialAdapter"
+ACCOUNT_LOGIN_METHODS = {"username", "email"}
+ACCOUNT_SIGNUP_FIELDS = ["email*", "username*", "password1*", "password2*"]
+# "optional": o e-mail não verificado entra, como sempre entrou (a instância sem SMTP precisa
+# funcionar). A verificação vale para o que depende dela: entrar por código, recuperar senha,
+# e o e-mail só conta como identidade depois de confirmado.
+ACCOUNT_EMAIL_VERIFICATION = "optional"
+ACCOUNT_LOGIN_BY_CODE_ENABLED = True            # entrar sem senha, com um código enviado ao e-mail
+ACCOUNT_FORMS = {"request_login_code": "apps.accounts.forms.PedidoDeCodigoForm"}   # código só a e-mail verificado
+ACCOUNT_REAUTHENTICATION_REQUIRED = True        # juntar/tirar identidade pede a senha (ou outra prova) de novo
+# Nunca une contas sozinho por e-mail igual: quem tem a mesma pessoa em duas contas entra por uma
+# e conecta a outra. Evita tomada de conta por um provedor que não garanta o e-mail.
+SOCIALACCOUNT_EMAIL_AUTHENTICATION = False
+SOCIALACCOUNT_STORE_TOKENS = False              # guarda só a prova de identidade, não o acesso à conta do provedor
+SOCIALACCOUNT_LOGIN_ON_GET = False              # o botão do provedor é um POST (CSRF)
+MFA_SUPPORTED_TYPES = ["totp", "recovery_codes", "webauthn"]
+MFA_PASSKEY_LOGIN_ENABLED = True
+
+# E-mail: sem EMAIL_HOST a instância "envia" para o log do portal (serve em dev e no primeiro
+# boot; a tela de identidades avisa). Com EMAIL_HOST usa SMTP de verdade.
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "true").lower() == "true"
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Inteligência Aberta <nao-responda@localhost>")
+EMAIL_BACKEND = (
+    "django.core.mail.backends.smtp.EmailBackend" if EMAIL_HOST
+    else "django.core.mail.backends.console.EmailBackend"
+)
 
 REDIS_URL = os.environ.get("REDIS_URL", "redis://redis:6379/0")
 CELERY_BROKER_URL = REDIS_URL

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Minhas identidades — Inteligência Aberta{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h1>Minhas identidades</h1>
+  <p style="color:#4b5563;font-size:.92rem;margin-bottom:1.25rem;">
+    Cada forma de provar que você é você. Junte quantas quiser: qualquer uma entra na mesma conta.
+    {% if formas <= 1 %}<strong>Você tem só {{ formas }} forma de entrar — junte outra para não ficar de fora.</strong>{% endif %}
+  </p>
+
+  {% if not smtp %}
+  <p style="padding:.65rem .85rem;border-radius:6px;background:#fffbeb;border:1px solid #fcd34d;color:#78350f;font-size:.85rem;margin-bottom:1.25rem;">
+    Esta instância <strong>não tem e-mail configurado</strong>: os links e códigos aparecem só no log do portal
+    (quem administra a instância os vê). Veja <code>EMAIL_HOST</code> em <code>docs/deploy.md</code>.
+  </p>
+  {% endif %}
+
+  <h2 style="font-size:1.1rem;margin:1rem 0 .5rem;">E-mails</h2>
+  <ul style="list-style:none;">
+    {% for e in emails %}
+    <li style="padding:.4rem 0;border-bottom:1px solid #f1f5f9;">
+      {{ e.email }}
+      {% if e.primary %}<span style="font-size:.75rem;background:#dbeafe;color:#1e40af;border-radius:4px;padding:.05rem .4rem;">principal</span>{% endif %}
+      {% if e.verified %}<span style="font-size:.75rem;background:#d1fae5;color:#065f46;border-radius:4px;padding:.05rem .4rem;">verificado</span>
+      {% else %}<span style="font-size:.75rem;background:#fee2e2;color:#b91c1c;border-radius:4px;padding:.05rem .4rem;">não verificado</span>{% endif %}
+    </li>
+    {% empty %}<li style="color:#6b7280;">Nenhum e-mail.</li>{% endfor %}
+  </ul>
+  <p style="margin-top:.6rem;"><a href="{% url 'account_email' %}">Adicionar, verificar ou trocar e-mails</a></p>
+
+  <h2 style="font-size:1.1rem;margin:1.5rem 0 .5rem;">Contas conectadas</h2>
+  <ul style="list-style:none;">
+    {% for c in sociais %}<li style="padding:.4rem 0;border-bottom:1px solid #f1f5f9;">{{ c.rotulo }} <span style="color:#6b7280;font-size:.8rem;">desde {{ c.desde|date:"d/m/Y" }}</span></li>
+    {% empty %}<li style="color:#6b7280;">Nenhuma conta de provedor conectada.</li>{% endfor %}
+  </ul>
+  <p style="margin-top:.6rem;">
+    {% if provedores %}<a href="{% url 'socialaccount_connections' %}">Conectar ou desconectar ({% for p in provedores %}{{ p.nome }}{% if not forloop.last %}, {% endif %}{% endfor %})</a>
+    {% else %}<span style="color:#6b7280;font-size:.88rem;">Esta instância ainda não oferece provedores externos (cada instância registra o próprio aplicativo no provedor; ver <code>docs/deploy.md</code>).</span>{% endif %}
+  </p>
+
+  <h2 style="font-size:1.1rem;margin:1.5rem 0 .5rem;">Passkeys e segundo fator</h2>
+  <ul style="list-style:none;">
+    {% for k in passkeys %}<li style="padding:.4rem 0;border-bottom:1px solid #f1f5f9;">{{ k.nome }} <span style="color:#6b7280;font-size:.8rem;">desde {{ k.desde|date:"d/m/Y" }}</span></li>
+    {% empty %}<li style="color:#6b7280;">Nenhuma passkey.</li>{% endfor %}
+    {% if tem_totp %}<li style="padding:.4rem 0;">Aplicativo autenticador (TOTP) ativo</li>{% endif %}
+  </ul>
+  <p style="margin-top:.6rem;"><a href="{% url 'mfa_index' %}">Gerenciar passkeys e autenticador</a></p>
+
+  <h2 style="font-size:1.1rem;margin:1.5rem 0 .5rem;">Senha</h2>
+  <p>{% if tem_senha %}Você tem uma senha. <a href="{% url 'account_change_password' %}">Trocar senha</a>
+     {% else %}Você ainda não tem senha. <a href="{% url 'account_set_password' %}">Definir senha</a>
+     <span style="color:#6b7280;font-size:.85rem;">— necessária para a extensão do navegador, que ainda entra por usuário e senha.</span>{% endif %}</p>
+</div>
+{% endblock %}

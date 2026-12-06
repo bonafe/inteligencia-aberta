@@ -77,6 +77,8 @@ Extensão Chrome → POST orchestrator:8001/api/v1/capture/mhtml
 
 **`services/portal/apps/accounts/`** — multi-tenancy. `User` com UUID PK, `Organization` (INDIVIDUAL/TEAM/INSTITUTIONAL), `Membership` com papéis (OWNER/ADMIN/MEMBER/GUEST).
 
+**Identidades de login** (ADR 028, `apps/accounts/{adapters,identidades,services}.py`, `config/identidades.py`, tela `/identidades/`) — django-allauth sob `/contas/`: vários e-mails verificados, entrar por código, provedores (Google, LinkedIn, Instagram, TikTok, só com as credenciais da própria instância no `.env`) e passkey, tudo na **mesma** conta. Nunca une contas sozinho por e-mail igual; `finalizar_cadastro`/`cadastro_permitido` valem para qualquer porta de entrada (senha, e-mail, provedor). `/entrar/` e `/registro/` seguem sendo as telas do portal. Provedores externos **não foram testados contra o provedor real**.
+
 **Membros da organização** (`apps/accounts/membros.py`, view `membros`, rota `/membros/`) — dono/administrador adiciona uma pessoa **já cadastrada**, pelo nome de usuário, à organização e, opcionalmente, a um workspace do Agora. Sem convite por e-mail; nunca concede `owner`; não altera o papel de quem já é membro; o papel no workspace respeita o teto da organização. Antes disso a única via era o `/admin/`.
 
 **`services/portal/apps/artifacts/`** — modelo de dados central.

@@ -1,5 +1,6 @@
 from django.contrib import admin
 from django.urls import include, path
+from django.views.generic import RedirectView
 from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
@@ -29,6 +30,12 @@ urlpatterns = [
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger-ui"),
     path("api/redoc/", SpectacularRedocView.as_view(url_name="schema"), name="redoc"),
+    # Identidades (ADR 028): entrar por código, provedores externos, passkey, e-mails verificados.
+    # As telas de entrada e cadastro do allauth ficam atrás das do portal, para as regras de
+    # primeiro usuário e de REGISTRO_ABERTO valerem num lugar só.
+    path("contas/login/", RedirectView.as_view(pattern_name="login", query_string=True)),
+    path("contas/signup/", RedirectView.as_view(pattern_name="registro", query_string=True)),
+    path("contas/", include("allauth.urls")),
     path("", include("apps.accounts.urls")),
     path("artifacts/", include("apps.artifacts.urls")),
     path("eventos/", include("apps.events.urls")),

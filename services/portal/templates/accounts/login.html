@@ -1,6 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Entrar — Inteligência Aberta{% endblock %}
 
+{% block extra_body %}
+  {% if passkey %}{% include "mfa/webauthn/snippets/login_script.html" with button_id="passkey_login" %}{% endif %}
+{% endblock %}
+
 {% block content %}
 <div style="max-width:400px;margin:3rem auto;">
   <div class="card">
@@ -22,6 +26,13 @@
       {% endif %}
       <button type="submit" class="btn btn-primary" style="width:100%;">Entrar</button>
     </form>
+    <div style="margin-top:1.1rem;padding-top:1rem;border-top:1px solid #e5e7eb;display:grid;gap:.5rem;">
+      <a href="{% url 'account_request_login_code' %}" class="btn" style="text-align:center;border:1px solid #d1d5db;background:#fff;color:#1a1a2e;">Entrar com um código enviado ao e-mail</a>
+      {% if passkey %}
+      <button type="submit" form="mfa_login" id="passkey_login" class="btn" style="border:1px solid #d1d5db;background:#fff;color:#1a1a2e;">Entrar com passkey</button>
+      {% endif %}
+    </div>
+    {% include "accounts/_provedores.html" with acao="Entrar" %}
     <p style="margin-top:1.25rem;font-size:.875rem;text-align:center;">
       Não tem conta? <a href="{% url 'registro' %}">Criar conta</a>
     </p>

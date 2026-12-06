@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{# As telas do django-allauth (/contas/…) herdam o visual do portal (ADR 028). #}
+{% block title %}{% block head_title %}{% endblock head_title %} — Inteligência Aberta{% endblock title %}
+{% block container_class %}ia-allauth{% endblock %}
+{% block extra_head %}
+<style>
+  .ia-allauth { max-width: 460px; margin: 2rem auto; background: #fff; border-radius: 8px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 2rem; }
+  .ia-allauth h2 { font-size: 1.05rem; margin: 1.25rem 0 .6rem; }
+  .ia-allauth p { margin-bottom: .9rem; font-size: .92rem; line-height: 1.45; }
+  .ia-allauth input[type=text], .ia-allauth input[type=email], .ia-allauth input[type=password],
+  .ia-allauth input[type=number] { width: 100%; padding: .6rem .75rem; border: 1px solid #d1d5db;
+    border-radius: 6px; font-size: .95rem; }
+  .ia-allauth button { padding: .55rem 1.1rem; border: 0; border-radius: 6px; background: #2563eb;
+    color: #fff; font-size: .95rem; font-weight: 500; cursor: pointer; }
+  .ia-allauth button:hover { background: #1d4ed8; }
+  .ia-allauth ul { margin: .4rem 0 1rem 1.1rem; font-size: .92rem; }
+  .ia-allauth hr { border: 0; border-top: 1px solid #e5e7eb; margin: 1.25rem 0; }
+  .ia-allauth table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  .ia-allauth td, .ia-allauth th { padding: .4rem .3rem; border-bottom: 1px solid #eee; text-align: left; }
+</style>
+{% endblock extra_head %}

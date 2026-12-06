@@ -88,6 +88,7 @@
         <a href="{% url 'agora:app' %}">Investigação (Agora)</a>
         <a href="{% url 'events:painel' %}">Eventos</a>
         <a href="{% url 'cluster:painel' %}">Cluster</a>
+        <a href="{% url 'identidades' %}">Identidades</a>
         <a href="{% url 'dispositivos' %}">Dispositivos</a>
         <a href="{% url 'membros' %}">Membros</a>
         <span style="color:#94a3b8;font-size:.85rem;margin-left:1rem;">{{ user.username }}</span>
@@ -102,7 +103,7 @@
     </div>
   </nav>
 
-  <div class="container">
+  <div class="container {% block container_class %}{% endblock %}">
     {% if messages %}
       <div class="messages">
         {% for message in messages %}
@@ -112,5 +113,6 @@
     {% endif %}
     {% block content %}{% endblock %}
   </div>
+  {% block extra_body %}{% endblock %}
 </body>
 </html>
