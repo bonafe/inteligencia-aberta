@@ -51,9 +51,14 @@ class Command(BaseCommand):
             raise CommandError("informe --usuario de quem administra a instância")
         if not o["nome"] or not o["redirect"]:
             raise CommandError("informe --nome e ao menos um --redirect")
-        for url in [*o["redirect"], *o["origem"]]:
+        for url in o["redirect"]:
             if not _https_ou_local(url):
                 raise CommandError(f"{url}: use https (http só em localhost)")
+        for url in o["origem"]:
+            # O oauthlib só devolve CORS a origem HTTPS: um app em http://localhost não consegue
+            # ler a resposta do token. Melhor recusar aqui do que registrar algo que não funciona.
+            if not url.startswith("https://"):
+                raise CommandError(f"{url}: a origem de CORS precisa ser https (o provedor não libera CORS a http, nem em localhost)")
         cliente = Client(
             name=o["nome"], owner=user, type=Client.Type.PUBLIC,
             scopes="openid\nprofile\nemail", default_scopes="openid",

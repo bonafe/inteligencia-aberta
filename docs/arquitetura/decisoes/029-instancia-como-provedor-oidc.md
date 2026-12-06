@@ -1,6 +1,6 @@
 # ADR 029 — A instância como provedor de identidade (OpenID Connect)
 
-**Status:** aceita — 2026-12-06. Implementado: descoberta, chaves, autorização com PKCE, token, userinfo, CORS por cliente e registro de clientes por linha de comando. **Não existe ainda** API de dados que aceite esses tokens, nem teste com um app real (PlantaTerra, Música…).
+**Status:** aceita — 2026-12-06. Exercitado num navegador real (login do portal, consentimento e retorno com código) e por script (token, userinfo, `id_token`); a leitura do token por uma SPA de origem `http` **falha** (ver limites). Implementado: descoberta, chaves, autorização com PKCE, token, userinfo, CORS por cliente e registro de clientes por linha de comando. **Não existe ainda** API de dados que aceite esses tokens, nem teste com um app real (PlantaTerra, Música…).
 
 ## Contexto
 
@@ -19,7 +19,7 @@ Com as identidades do ADR 028, a pessoa já tem várias formas de provar quem é
    `INSTALLED_APPS` e as rotas não existem (`config/oidc.py`).
 4. **Clientes públicos, com PKCE S256 obrigatório** (SPA não guarda segredo), só o código de autorização,
    escopos `openid profile email`, consentimento sempre exibido, redirecionamento só para URLs registradas
-   (https; http só em localhost) e CORS só para as origens registradas. **Sem registro dinâmico aberto**
+   (https; http só em localhost) e CORS só para as origens registradas, **que precisam ser https**. **Sem registro dinâmico aberto**
    (`IDP_OIDC_DCR_ENABLED=False`): quem administra a instância cria o cliente com
    `manage.py oidc_cliente criar|listar|remover`, e cada criação/remoção grava `AuditLog`.
 5. **O token prova quem a pessoa é, não dá acesso a dados.** Não há escopo de dados. Quando a API de dados dos
@@ -38,6 +38,8 @@ Com as identidades do ADR 028, a pessoa já tem várias formas de provar quem é
 
 ## Limites e pendências
 
+- **CORS exige origem HTTPS.** O `oauthlib` não devolve `Access-Control-Allow-Origin` a `http://`, nem a `localhost`: uma SPA em `http://localhost:8080` faz o login (autorização e consentimento funcionam) mas **não consegue ler a resposta do token**. Descoberto no teste com navegador. Para desenvolver um app contra uma instância, sirva o app em HTTPS (ou use um proxy local com certificado confiável); `oidc_cliente` recusa `--origem` que não seja https.
+- **E-mail no token só se verificado:** o claim `email` vem de `EmailAddress` verificado; conta sem e-mail verificado não o publica.
 - **Refresh token:** o servidor devolve um mesmo sem o cliente ter a concessão; o teste confirma que ele **não
   renova**. O app entra de novo (a sessão da instância evita pedir senha).
 - **Rotação da chave:** o allauth aceita várias chaves (`IDP_OIDC_PRIVATE_KEYS`); o procedimento de rotação não

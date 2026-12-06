@@ -354,11 +354,11 @@ Depois de `up -d --build`, a descoberta fica em `https://SEU-DOMINIO/.well-known
 
 ```bash
 docker compose exec portal python manage.py oidc_cliente criar --usuario ADMIN --nome "PlantaTerra" \
-    --redirect https://app.exemplo/callback.html --origem https://app.exemplo
+    --redirect https://app.exemplo/callback.html --origem https://app.exemplo   # origem sempre https
 docker compose exec portal python manage.py oidc_cliente listar
 ```
 
-O endereço da instância é o emissor (`iss`): mudar o domínio invalida o que os apps guardaram. **Limites honestos:** o token só prova identidade, **não** dá acesso a dados (a API de dados para apps ainda não existe); um app em página HTTPS só alcança a instância por HTTPS; ainda não foi testado com um app real; guarde a chave como um segredo (quem a tem forja logins).
+O endereço da instância é o emissor (`iss`): mudar o domínio invalida o que os apps guardaram. **Limites honestos:** o token só prova identidade, **não** dá acesso a dados (a API de dados para apps ainda não existe); um app só lê o token se a **origem dele for https** (o provedor não libera CORS a `http`, nem a `localhost`) e só alcança a instância por HTTPS a partir de página HTTPS; ainda não foi testado com um app real; guarde a chave como um segredo (quem a tem forja logins).
 
 ## Extensão do Chrome
 

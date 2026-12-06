@@ -160,6 +160,12 @@ def test_comando_cria_publico_audita_e_exige_admin(cliente, admin):
         call_command("oidc_cliente", "criar", "--usuario", "ana", "--nome", "X", "--redirect", "http://inseguro.exemplo/cb")
 
 
+def test_origem_http_e_recusada_porque_o_provedor_nao_libera_cors(admin):
+    with pytest.raises(CommandError, match="https"):
+        call_command("oidc_cliente", "criar", "--usuario", "ana", "--nome", "X",
+                     "--redirect", "http://localhost:8080/cb", "--origem", "http://localhost:8080")
+
+
 def test_remover_cliente(cliente):
     call_command("oidc_cliente", "remover", "--id", cliente.id)
     assert not Client.objects.filter(pk=cliente.pk).exists()
