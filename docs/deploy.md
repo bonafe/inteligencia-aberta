@@ -342,6 +342,24 @@ Cada pessoa pode juntar **várias identidades à mesma conta** e entrar por qual
 - **Nada se une sozinho.** Se o e-mail do provedor já existe em outra conta, a pessoa **não** entra nela: entra pela conta original e conecta o provedor em `/identidades/`. `REGISTRO_ABERTO=false` fecha também o cadastro por provedor.
 - **Extensão do navegador** ainda autentica por usuário e senha (`/api/v1/token/`): quem entrou só por provedor precisa **definir uma senha** em `/identidades/`.
 
+## Provedor de identidade (OpenID Connect) para apps satélites
+
+A instância pode ser o **emissor de login** de apps como o PlantaTerra (ADR 029): o app manda a pessoa entrar aqui, por qualquer identidade dela, e recebe de volta a prova de quem é. **Desligado por padrão**; liga com uma chave própria da instância:
+
+```bash
+openssl genrsa 2048 | awk 'NF {printf "%s\\n", $0}'    # uma linha só, com \n escrito; ponha em OIDC_CHAVE_PRIVADA no .env
+```
+
+Depois de `up -d --build`, a descoberta fica em `https://SEU-DOMINIO/.well-known/openid-configuration`. Registre cada app (cliente público, PKCE obrigatório, só `openid profile email`):
+
+```bash
+docker compose exec portal python manage.py oidc_cliente criar --usuario ADMIN --nome "PlantaTerra" \
+    --redirect https://app.exemplo/callback.html --origem https://app.exemplo
+docker compose exec portal python manage.py oidc_cliente listar
+```
+
+O endereço da instância é o emissor (`iss`): mudar o domínio invalida o que os apps guardaram. **Limites honestos:** o token só prova identidade, **não** dá acesso a dados (a API de dados para apps ainda não existe); um app em página HTTPS só alcança a instância por HTTPS; ainda não foi testado com um app real; guarde a chave como um segredo (quem a tem forja logins).
+
 ## Extensão do Chrome
 
 No popup, campo **Instância (URL)**: `https://ia.exemplo.com.br`. Vazio = ambiente local (`localhost`). O Chrome pede permissão para o domínio no login.

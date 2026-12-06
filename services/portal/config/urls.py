@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
 from django.views.generic import RedirectView
@@ -47,3 +48,8 @@ urlpatterns = [
     # Extensões de domínio (ADR 022), montadas pelo prefixo que cada uma declara.
     *extensoes.urlpatterns(),
 ]
+
+# Provedor OpenID Connect da instância (ADR 029): só existe com OIDC_CHAVE_PRIVADA no `.env`.
+# `/.well-known/openid-configuration`, `/.well-known/jwks.json` e `/identity/o/...`.
+if "allauth.idp.oidc" in settings.INSTALLED_APPS:
+    urlpatterns += [path("", include("allauth.idp.urls"))]

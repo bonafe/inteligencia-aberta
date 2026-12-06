@@ -26,6 +26,8 @@ class LoginRequiredMiddleware:
         "/sair/",
         "/registro/",
         "/contas/",                      # allauth (ADR 028): entrar por código, provedores, confirmar e-mail; as telas de gestão exigem sessão por conta própria
+        "/.well-known/",                 # descoberta OIDC e chaves públicas (ADR 029): metadados, nenhum dado
+        "/identity/o/",                  # provedor OIDC: o allauth pede a sessão em /authorize (com a consulta inteira) e autentica token/userinfo por conta própria
         "/admin/",                       # autenticação própria do admin (is_staff)
         "/static/",
         "/agora/precache.json",          # lista de estáticos do app (nomes de arquivo, nenhum dado)

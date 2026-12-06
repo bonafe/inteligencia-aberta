@@ -177,6 +177,19 @@ SOCIALACCOUNT_LOGIN_ON_GET = False              # o botão do provedor é um POS
 MFA_SUPPORTED_TYPES = ["totp", "recovery_codes", "webauthn"]
 MFA_PASSKEY_LOGIN_ENABLED = True
 
+# ── Provedor OpenID Connect (ADR 029) ────────────────────────────────────────
+# A instância como emissor de identidade para apps satélites (SPAs, extensão): código de
+# autorização com PKCE. Só liga com a chave privada da instância. Os tokens provam QUEM a pessoa
+# é (escopos openid/profile/email); acesso a dados é outra decisão e ainda não existe.
+from config.oidc import chave_privada  # noqa: E402
+
+IDP_OIDC_PRIVATE_KEY = chave_privada(os.environ)
+if IDP_OIDC_PRIVATE_KEY:
+    INSTALLED_APPS += ["allauth.idp.oidc"]
+IDP_OIDC_ACCESS_TOKEN_FORMAT = "opaque"
+IDP_OIDC_DCR_ENABLED = False                    # nada de registro aberto de clientes: só dono/admin
+IDP_OIDC_INTROSPECTION_ENABLED = False
+
 # E-mail: sem EMAIL_HOST a instância "envia" para o log do portal (serve em dev e no primeiro
 # boot; a tela de identidades avisa). Com EMAIL_HOST usa SMTP de verdade.
 EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
