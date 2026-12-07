@@ -55,5 +55,5 @@ quem enviou, o escopo e a organização. Consequências boas: o corpo cabe nos 5
 - **Sem limite de taxa** (como no ADR 025).
 - **Token vale até expirar (1 h) mesmo se a pessoa sair do papel de membro:** a checagem de papel é feita a cada envio,
   mas o escopo concedido não é revogável por tela (só revogando o token no allauth).
-- **Falta o cliente vanilla** (fila offline, renovação, reenvio) para o app não reescrever isto (P19: cópia rastreável).
+- **Cliente vanilla:** `clients/js/entrada-cliente/` (entrar por PKCE, guardar o token na sessão, enviar; sem texto de interface, erros por código) é a origem de uma cópia rastreável (P19, `scripts/copiar_cliente_js.sh`, com `--conferir`). Usado hoje só pelo PlantaTerra. **Ainda faltam** fila offline, renovação do token e reenvio.
 - A origem do app precisa ser https (ADR 029).
