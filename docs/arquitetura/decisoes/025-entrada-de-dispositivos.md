@@ -33,3 +33,8 @@ própria autenticação.
 Pelo ADR 024, a Localização (o primeiro receptor) vive no repositório de extensões (`ia_localizacao`), não no
 núcleo. Aqui ficam a porta de entrada e os tokens. A porta `apps.extensoes.nucleo` ganhou `TokenDispositivo`,
 `gravar_blob`, `apagar_blob`, `BUCKET_ENTRADA` e `hash_ni`, e o contrato passou à versão 7.
+
+## Emenda — 2026-12-06
+
+A porta também aceita o **token OIDC de uma pessoa** com o escopo `entrada:<chave>`, para apps (SPAs) que entram pelo
+provedor da instância (ADR 029/030). O token de dispositivo continua igual e sem CORS.

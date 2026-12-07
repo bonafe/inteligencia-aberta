@@ -187,6 +187,7 @@ IDP_OIDC_PRIVATE_KEY = chave_privada(os.environ)
 if IDP_OIDC_PRIVATE_KEY:
     INSTALLED_APPS += ["allauth.idp.oidc"]
 IDP_OIDC_ACCESS_TOKEN_FORMAT = "opaque"
+IDP_OIDC_ADAPTER = "apps.accounts.oidc.OIDCAdapter"   # escopos entrada:<chave> (ADR 030)
 IDP_OIDC_DCR_ENABLED = False                    # nada de registro aberto de clientes: só dono/admin
 IDP_OIDC_INTROSPECTION_ENABLED = False
 

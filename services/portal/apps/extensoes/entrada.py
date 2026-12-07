@@ -2,6 +2,9 @@
 
 Sem sessão e sem CSRF: quem autentica é o `TokenDispositivo` daquela chave, no cabeçalho
 `Authorization: Bearer`. A extensão não vê credencial nem implementa autenticação.
+
+Também aceita o token OIDC de uma pessoa com o escopo `entrada:<chave>` (ADR 030), com CORS só para as
+origens https dos aplicativos registrados.
 """
 
 import logging
@@ -15,7 +18,7 @@ from django.views.decorators.csrf import csrf_exempt
 from apps.accounts import dispositivos
 from apps.events.emit import emit
 
-from . import registro
+from . import entrada_oidc, registro
 
 logger = logging.getLogger(__name__)
 CORPO_MAXIMO = 5 * 1024 * 1024
@@ -23,12 +26,37 @@ CORPO_MAXIMO = 5 * 1024 * 1024
 
 @method_decorator(csrf_exempt, name="dispatch")
 class EntradaView(View):
+    def _cors(self, request, chave, resposta):
+        origem = request.headers.get("Origin", "")
+        if origem and entrada_oidc.origem_permitida(origem, chave):
+            resposta["Access-Control-Allow-Origin"] = origem
+            resposta["Vary"] = "Origin"
+        return resposta
+
+    def options(self, request, chave):
+        """Pré-voo do navegador: só responde às origens registradas para esta entrada."""
+        resposta = JsonResponse({}, status=204 if registro.entrada(chave) else 404)
+        if registro.entrada(chave) and "Access-Control-Allow-Origin" in self._cors(request, chave, resposta):
+            resposta["Access-Control-Allow-Methods"] = "POST, OPTIONS"
+            resposta["Access-Control-Allow-Headers"] = "Authorization, Content-Type, X-Organizacao"
+            resposta["Access-Control-Max-Age"] = "600"
+        return resposta
+
     def post(self, request, chave):
+        return self._cors(request, chave, self._receber(request, chave))
+
+    def _receber(self, request, chave):
         entrada = registro.entrada(chave)
         if entrada is None:
             return JsonResponse({"error": "entrada desconhecida"}, status=404)
         esquema, _, segredo = request.headers.get("Authorization", "").partition(" ")
-        token = dispositivos.autenticar(segredo.strip(), chave) if esquema.lower() == "bearer" else None
+        segredo = segredo.strip()
+        token = None
+        if esquema.lower() == "bearer":
+            if segredo.startswith(dispositivos.PREFIXO):
+                token = dispositivos.autenticar(segredo, chave)
+            else:
+                token = entrada_oidc.autenticar(request, chave)
         if token is None:
             return JsonResponse({"error": "token ausente, inválido ou revogado"}, status=401)
         corpo = request.read(CORPO_MAXIMO + 1)

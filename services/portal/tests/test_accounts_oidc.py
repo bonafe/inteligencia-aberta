@@ -60,7 +60,7 @@ def _autorizar(web, cliente, **extra):
         re.search(r'value="([^"]+)"[^>]*name="request"', tela.content.decode())
     import html
     resp = web.post("/identity/o/authorize?" + "&".join(f"{k}={v}" for k, v in p.items()),
-                    {"request": html.unescape(campo.group(1)), "scopes": ["openid", "profile", "email"], "action": "grant"})
+                    {"request": html.unescape(campo.group(1)), "scopes": p["scope"].split(), "action": "grant"})
     return resp
 
 

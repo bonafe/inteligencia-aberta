@@ -1,12 +1,12 @@
 """Registra, lista e remove aplicativos (clientes) que entram pelo provedor OIDC da instância (ADR 029).
 
     manage.py oidc_cliente criar --usuario ana --nome "PlantaTerra" \\
-        --redirect https://app.exemplo/callback.html --origem https://app.exemplo
+        --redirect https://app.exemplo/callback.html --origem https://app.exemplo --entrada plantaterra.projeto
     manage.py oidc_cliente listar
     manage.py oidc_cliente remover --id <client_id>
 
 O cliente é **público** (SPA, sem segredo): código de autorização com PKCE S256, escopos
-`openid profile email`, sem refresh token e sem pular a tela de consentimento. Só quem administra a
+`openid profile email` mais `entrada:<chave>` para cada `--entrada` (envio de dados, ADR 030), sem refresh token e sem pular a tela de consentimento. Só quem administra a
 instância roda isto; não há registro aberto.
 """
 
@@ -31,6 +31,7 @@ class Command(BaseCommand):
         parser.add_argument("--id")
         parser.add_argument("--redirect", action="append", default=[], help="URL de retorno (repita para várias)")
         parser.add_argument("--origem", action="append", default=[], help="origem do app para CORS (repita)")
+        parser.add_argument("--entrada", action="append", default=[], help="chave de uma entrada que o app pode pedir para enviar dados (repita)")
 
     def handle(self, *args, **o):
         if o["acao"] == "listar":
@@ -59,13 +60,20 @@ class Command(BaseCommand):
             # ler a resposta do token. Melhor recusar aqui do que registrar algo que não funciona.
             if not url.startswith("https://"):
                 raise CommandError(f"{url}: a origem de CORS precisa ser https (o provedor não libera CORS a http, nem em localhost)")
+        from apps.extensoes import registro
+        from apps.extensoes.entrada_oidc import escopo_da_entrada
+
+        desconhecidas = [c for c in o["entrada"] if registro.entrada(c) is None]
+        if desconhecidas:
+            raise CommandError(f"entrada desconhecida nesta instância: {', '.join(desconhecidas)}")
+        escopos = ["openid", "profile", "email", *[escopo_da_entrada(c) for c in o["entrada"]]]
         cliente = Client(
             name=o["nome"], owner=user, type=Client.Type.PUBLIC,
-            scopes="openid\nprofile\nemail", default_scopes="openid",
+            scopes="\n".join(escopos), default_scopes="openid",
             grant_types=Client.GrantType.AUTHORIZATION_CODE, skip_consent=False,
         )
         cliente.set_redirect_uris(o["redirect"])
         cliente.cors_origins = "\n".join(o["origem"])
         cliente.save()
-        auditar(user, "cliente_oidc_criado", cliente=cliente.name)
+        auditar(user, "cliente_oidc_criado", cliente=cliente.name, entradas=o["entrada"])
         self.stdout.write(cliente.id)

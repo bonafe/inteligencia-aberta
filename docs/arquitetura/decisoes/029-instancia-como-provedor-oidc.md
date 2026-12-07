@@ -22,8 +22,8 @@ Com as identidades do ADR 028, a pessoa já tem várias formas de provar quem é
    (https; http só em localhost) e CORS só para as origens registradas, **que precisam ser https**. **Sem registro dinâmico aberto**
    (`IDP_OIDC_DCR_ENABLED=False`): quem administra a instância cria o cliente com
    `manage.py oidc_cliente criar|listar|remover`, e cada criação/remoção grava `AuditLog`.
-5. **O token prova quem a pessoa é, não dá acesso a dados.** Não há escopo de dados. Quando a API de dados dos
-   apps existir, o acesso continuará limitado pela organização e pela classificação (`policy_engine`), nunca
+5. **O token prova quem a pessoa é e não lê dados.** O único escopo além dos de identidade é o de **envio** por
+   entrada (`entrada:<chave>`, ADR 030). Quando houver leitura para apps, o acesso continuará limitado pela organização e pela classificação (`policy_engine`), nunca
    pelo token sozinho.
 6. **Rotas abertas ao `LoginRequiredMiddleware`:** `/.well-known/` (metadados e chaves públicas) e
    `/identity/o/` (o allauth exige a sessão em `/authorize`, preservando a consulta inteira, e autentica
@@ -46,4 +46,4 @@ Com as identidades do ADR 028, a pessoa já tem várias formas de provar quem é
   está documentado nem exercitado.
 - **Sem tela** para administrar clientes (só comando e `/admin/`).
 - **Falta HTTPS alcançável** nas instâncias para um app em GitHub Pages usar (item 2 do levantamento da rede).
-- **Falta a API de dados** e o cliente vanilla reutilizável que usaria o token.
+- **Leitura e sincronização** (degrau 3) e o cliente vanilla reutilizável ainda não existem; o envio está no ADR 030.
