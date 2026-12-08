@@ -10,9 +10,28 @@
 </style>
 
 <h1>Dispositivos</h1>
-<p>Um token deixa um aparelho ou programa <strong>enviar</strong> dados em seu nome. Ele não permite ler nada e pode ser revogado.</p>
 
 {% for m in messages %}<p class="bloco">{{ m }}</p>{% endfor %}
+
+<div class="bloco">
+  <h2>Apps conectados</h2>
+  <p>Aparelhos em que você entrou por um aplicativo. Desconectar vale na hora.</p>
+  <table class="t">
+    <tr><th>Aplicativo</th><th>Aparelho (navegador)</th><th>Pode</th><th>Último acesso</th><th></th></tr>
+    {% for c in conectados %}
+    <tr>
+      <td>{{ c.conexao.cliente_nome }}</td><td>{{ c.conexao.agente|truncatechars:60 }}</td><td>{{ c.pode }}</td>
+      <td>{{ c.conexao.usada_em|date:"d/m/Y H:i" }}</td>
+      <td><form method="post">{% csrf_token %}<button name="desconectar" value="{{ c.conexao.pk }}">Desconectar</button></form></td>
+    </tr>
+    {% empty %}<tr><td colspan="5">Nenhum aplicativo conectado.</td></tr>{% endfor %}
+  </table>
+  <form method="post">{% csrf_token %}<button name="sair_de_tudo" value="1">Sair de todos os dispositivos</button></form>
+  <p><small>Desconecta os apps e encerra as outras sessões do portal. Não revoga os tokens de dispositivo abaixo, nem o login já feito pela extensão do navegador, que expira sozinho.</small></p>
+</div>
+
+<h2>Tokens de dispositivo</h2>
+<p>Um token deixa um aparelho ou programa <strong>enviar</strong> dados em seu nome. Ele não permite ler nada e pode ser revogado.</p>
 
 {% if novo %}
 <div class="bloco">

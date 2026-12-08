@@ -52,4 +52,9 @@ urlpatterns = [
 # Provedor OpenID Connect da instância (ADR 029): só existe com OIDC_CHAVE_PRIVADA no `.env`.
 # `/.well-known/openid-configuration`, `/.well-known/jwks.json` e `/identity/o/...`.
 if "allauth.idp.oidc" in settings.INSTALLED_APPS:
-    urlpatterns += [path("", include("allauth.idp.urls"))]
+    from apps.accounts import conexoes
+
+    urlpatterns += [
+        path("identity/o/api/token", conexoes.token),   # antes do allauth: registra a conexão (ADR 031)
+        path("", include("allauth.idp.urls")),
+    ]

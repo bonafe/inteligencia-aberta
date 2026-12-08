@@ -1,3 +1,4 @@
+from django.apps import apps
 from allauth.account.utils import setup_user_email
 from django.conf import settings
 from django.contrib.auth import get_user_model, login
@@ -134,8 +135,21 @@ def dispositivos(request):
     from . import dispositivos as D
     from .models import TokenDispositivo
 
+    from . import conexoes
+    from .models import ConexaoApp
+
     novo = None
     if request.method == "POST":
+        if request.POST.get("sair_de_tudo"):
+            conexoes.sair_de_tudo(request.user, request.session.session_key)
+            messages.success(request, "Todos os apps foram desconectados e as outras sessões do portal encerradas.")
+            return redirect("dispositivos")
+        if request.POST.get("desconectar"):
+            conexao = get_object_or_404(ConexaoApp, pk=request.POST["desconectar"], user=request.user)
+            nome = conexao.cliente_nome
+            conexoes.desconectar(conexao)
+            messages.success(request, f"“{nome}” foi desconectado.")
+            return redirect("dispositivos")
         try:
             if request.POST.get("revogar"):
                 token = get_object_or_404(TokenDispositivo, pk=request.POST["revogar"], user=request.user)
@@ -152,6 +166,7 @@ def dispositivos(request):
 
     return render(request, "accounts/dispositivos.html", {
         "novo": novo,
+        "conectados": conexoes.listar(request.user) if apps.is_installed("allauth.idp.oidc") else [],
         "tokens": TokenDispositivo.objects.filter(user=request.user).select_related("organization"),
         "organizacoes": orgs_do_usuario(request.user).order_by("name"),
         "entradas": registro.entradas(),

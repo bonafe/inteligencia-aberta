@@ -90,10 +90,9 @@ def test_fluxo_completo_com_pkce(cliente, admin):
     assert token.status_code == 200, token.content
     corpo = token.json()
     assert "id_token" in corpo and "access_token" in corpo
-    # O cliente não tem a concessão refresh_token: mesmo que o servidor devolva um, ele não renova.
     renovar = Navegador().post("/identity/o/api/token", {
-        "grant_type": "refresh_token", "refresh_token": corpo.get("refresh_token", "x"), "client_id": cliente.id})
-    assert renovar.status_code == 400
+        "grant_type": "refresh_token", "refresh_token": corpo["refresh_token"], "client_id": cliente.id})
+    assert renovar.status_code == 200   # conexão durável (ADR 031)
     info = Navegador().get("/identity/o/api/userinfo", HTTP_AUTHORIZATION=f"Bearer {corpo['access_token']}")
     assert info.status_code == 200
     assert info.json()["sub"]

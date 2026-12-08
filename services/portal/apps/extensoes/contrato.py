@@ -16,7 +16,8 @@ from dataclasses import dataclass, field
 #: ganha algo que uma extensão pode exigir; a extensão declara em `requer_api` o mínimo de que precisa.
 #: 6: `apps.extensoes.nucleo`, a única porta da extensão para o núcleo (ADR 024).
 #: 7: `Entrada` de dispositivos (ADR 025), com token e blobs na porta.
-API_EXTENSOES = 7
+#: 8: `Entrada.entregar`, a leitura pelo app com o token da pessoa (ADR 031).
+API_EXTENSOES = 8
 
 #: Os mesmos valores de `Artifact.ClassificationLevel`, em ordem crescente.
 NIVEIS = ("publico", "interno", "restrito", "confidencial")
@@ -151,6 +152,10 @@ class Entrada:
     chave: str
     rotulo: str
     receber: str
+    #: Opcional (API 8): `entregar(leitor, parametros: dict) -> (status_http, dict)` atende `GET /entrada/<chave>/`.
+    #: Só com o token OIDC de uma pessoa com o escopo `ler:<chave>` (nunca token de dispositivo). A extensão
+    #: devolve apenas o que essa pessoa pode ver.
+    entregar: str = ""
 
 
 @dataclass(frozen=True)

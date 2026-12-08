@@ -159,3 +159,69 @@ test("saveConfig e forget limpam token e entrada pendente", async () => {
     assert.equal(c.readConfig(), null);
     assert.equal(env.sessionStorage.getItem("appPending"), null);
 });
+
+// ---------------- conexão persistente e leitura ----------------
+
+function persistente(fetch, token) {
+    const env = makeEnv({ fetch });
+    env.localStorage.setItem("appToken", JSON.stringify({ value: "VELHO", expires: Date.now() - 1, refresh: "R1",
+        endpoint: "https://s.example/o/token", revoke: "https://s.example/o/revoke", clientId: "abc", ...token }));
+    return { env, c: createEntryClient({ storagePrefix: "app", defaultEntry: "app.item", persistent: true, read: true, env }) };
+}
+
+test("persistente: o token vai para o localStorage, com refresh, e o escopo de leitura é pedido", async () => {
+    const env = makeEnv({ fetch: async () => json(200, META) });
+    const c = createEntryClient({ storagePrefix: "app", defaultEntry: "app.item", persistent: true, read: true, env });
+    c.saveConfig(config);
+    await c.startSignIn(config);
+    const q = new URL(env.location.assigned).searchParams;
+    assert.equal(q.get("scope"), "openid entrada:app.item ler:app.item");
+    const volta = createEntryClient({ storagePrefix: "app", defaultEntry: "app.item", persistent: true, env: { ...env,
+        location: { ...env.location, search: `?code=C&state=${q.get("state")}` },
+        fetch: async () => json(200, { access_token: "A", refresh_token: "R", expires_in: 3600 }) } });
+    await volta.finishSignInIfReturned();
+    assert.equal(JSON.parse(env.localStorage.getItem("appToken")).refresh, "R");
+    assert.equal(env.sessionStorage.getItem("appToken"), null);
+});
+
+test("acesso vencido: renova, guarda o refresh novo e envia", async () => {
+    const vistos = [];
+    const { env, c } = persistente(async (url, init) => {
+        vistos.push([url, init]);
+        return url.endsWith("/token") ? json(200, { access_token: "NOVO", refresh_token: "R2", expires_in: 3600 }) : json(200, { ok: 1 });
+    });
+    assert.equal(c.signedIn(), true);
+    await c.send(config, "{}");
+    assert.equal(vistos[0][1].body.get("refresh_token"), "R1");
+    assert.equal(vistos[1][1].headers.Authorization, "Bearer NOVO");
+    assert.equal(JSON.parse(env.localStorage.getItem("appToken")).refresh, "R2");
+});
+
+test("401 com acesso aparentemente válido: renova uma vez e repete; leitura leva a consulta", async () => {
+    const urls = [];
+    const { c } = persistente(async (url, init) => {
+        urls.push(url);
+        if (url.endsWith("/token")) return json(200, { access_token: "NOVO", refresh_token: "R2" });
+        return init.headers.Authorization === "Bearer NOVO" ? json(200, { registros: [] }) : json(401, {});
+    }, { expires: Date.now() + 60000 });
+    assert.deepEqual(await c.fetchPage(config, { depois: "a|b" }), { registros: [] });
+    assert.equal(urls.length, 3);
+    assert.ok(urls[0].endsWith("/entrada/app.item/?depois=a%7Cb"));
+});
+
+test("renovação recusada desconecta; sem rede mantém para tentar depois", async () => {
+    const a = persistente(async () => json(400, { error: "invalid_grant" }));
+    await assert.rejects(a.c.send(config, "{}"), e => e.code === "unauthorized");
+    assert.equal(a.c.signedIn(), false);
+    const b = persistente(async () => { throw new TypeError("rede"); });
+    await assert.rejects(b.c.send(config, "{}"), e => e.code === "no-connection");
+    assert.equal(b.c.signedIn(), true);
+});
+
+test("sair revoga o refresh no servidor", async () => {
+    let revogado;
+    const { c } = persistente(async (url, init) => { revogado = [url, init.body.get("token")]; return json(200, {}); });
+    await c.signOut();
+    assert.deepEqual(revogado, ["https://s.example/o/revoke", "R1"]);
+    assert.equal(c.signedIn(), false);
+});

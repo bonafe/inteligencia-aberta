@@ -58,12 +58,12 @@ def test_cliente_so_pede_entrada_que_existe(pessoa):
         call_command("oidc_cliente", "criar", "--usuario", "ana", "--nome", "X", "--redirect", RETORNO, "--entrada", "nao.existe")
 
 
-def test_consentimento_diz_que_so_envia(pessoa, cliente):
+def test_consentimento_diz_o_que_o_app_pode(pessoa, cliente):
     from tests.test_accounts_oidc import _parametros
     web = Navegador()
     web.force_login(pessoa)
     html = web.get("/identity/o/authorize", _parametros(cliente, scope=f"openid {ESCOPO}")).content.decode()
-    assert "só envia" in html and "Entrada de teste" in html
+    assert "Enviar dados de" in html and "Entrada de teste" in html and "Ler os seus dados" not in html
 
 
 def test_token_com_escopo_envia_e_o_receptor_ve_pessoa_e_organizacao(pessoa, cliente):

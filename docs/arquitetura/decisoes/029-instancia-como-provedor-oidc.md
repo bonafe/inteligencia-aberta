@@ -40,10 +40,9 @@ Com as identidades do ADR 028, a pessoa já tem várias formas de provar quem é
 
 - **CORS exige origem HTTPS.** O `oauthlib` não devolve `Access-Control-Allow-Origin` a `http://`, nem a `localhost`: uma SPA em `http://localhost:8080` faz o login (autorização e consentimento funcionam) mas **não consegue ler a resposta do token**. Descoberto no teste com navegador. Para desenvolver um app contra uma instância, sirva o app em HTTPS (ou use um proxy local com certificado confiável); `oidc_cliente` recusa `--origem` que não seja https.
 - **E-mail no token só se verificado:** o claim `email` vem de `EmailAddress` verificado; conta sem e-mail verificado não o publica.
-- **Refresh token:** o servidor devolve um mesmo sem o cliente ter a concessão; o teste confirma que ele **não
-  renova**. O app entra de novo (a sessão da instância evita pedir senha).
+- **Refresh token:** passou a renovar para clientes com a concessão (ADR 031).
 - **Rotação da chave:** o allauth aceita várias chaves (`IDP_OIDC_PRIVATE_KEYS`); o procedimento de rotação não
   está documentado nem exercitado.
 - **Sem tela** para administrar clientes (só comando e `/admin/`).
 - **Falta HTTPS alcançável** nas instâncias para um app em GitHub Pages usar (item 2 do levantamento da rede).
-- **Leitura e sincronização** (degrau 3) e o cliente vanilla reutilizável ainda não existem; o envio está no ADR 030.
+- O envio está no ADR 030; renovação e leitura, no ADR 031.

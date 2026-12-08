@@ -1,6 +1,7 @@
 import uuid
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+from django.utils import timezone
 
 
 class User(AbstractUser):
@@ -92,3 +93,18 @@ class Team(models.Model):
 
     def __str__(self):
         return f"{self.organization} / {self.name}"
+
+
+class ConexaoApp(models.Model):
+    """Um app satélite conectado num aparelho (uma concessão OIDC com refresh token; ADR 031)."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey("accounts.User", on_delete=models.CASCADE, related_name="apps_conectados")
+    grant_id = models.CharField(max_length=100, unique=True)
+    cliente_id = models.CharField(max_length=100)
+    cliente_nome = models.CharField(max_length=200)
+    agente = models.CharField(max_length=200, blank=True)
+    #: Hashes dos refresh tokens já trocados: reapresentar um deles derruba a conexão.
+    usados = models.JSONField(default=list)
+    criada_em = models.DateTimeField(auto_now_add=True)
+    usada_em = models.DateTimeField(default=timezone.now)

@@ -6,7 +6,8 @@
     manage.py oidc_cliente remover --id <client_id>
 
 O cliente é **público** (SPA, sem segredo): código de autorização com PKCE S256, escopos
-`openid profile email` mais `entrada:<chave>` para cada `--entrada` (envio de dados, ADR 030), sem refresh token e sem pular a tela de consentimento. Só quem administra a
+`openid profile email`, mais `entrada:<chave>` por `--entrada` (envio, ADR 030) e `ler:<chave>` por `--ler`
+(leitura, ADR 031), com refresh token rotativo e sem pular a tela de consentimento. Só quem administra a
 instância roda isto; não há registro aberto.
 """
 
@@ -31,6 +32,7 @@ class Command(BaseCommand):
         parser.add_argument("--id")
         parser.add_argument("--redirect", action="append", default=[], help="URL de retorno (repita para várias)")
         parser.add_argument("--origem", action="append", default=[], help="origem do app para CORS (repita)")
+        parser.add_argument("--ler", action="append", default=[], help="chave de uma entrada cujos dados o app pode pedir para ler (repita)")
         parser.add_argument("--entrada", action="append", default=[], help="chave de uma entrada que o app pode pedir para enviar dados (repita)")
 
     def handle(self, *args, **o):
@@ -61,19 +63,23 @@ class Command(BaseCommand):
             if not url.startswith("https://"):
                 raise CommandError(f"{url}: a origem de CORS precisa ser https (o provedor não libera CORS a http, nem em localhost)")
         from apps.extensoes import registro
-        from apps.extensoes.entrada_oidc import escopo_da_entrada
+        from apps.extensoes.entrada_oidc import escopo_da_entrada, escopo_de_leitura
 
         desconhecidas = [c for c in o["entrada"] if registro.entrada(c) is None]
         if desconhecidas:
             raise CommandError(f"entrada desconhecida nesta instância: {', '.join(desconhecidas)}")
-        escopos = ["openid", "profile", "email", *[escopo_da_entrada(c) for c in o["entrada"]]]
+        sem_leitura = [c for c in o["ler"] if registro.entrada(c) is None or not registro.entrada(c).entregar]
+        if sem_leitura:
+            raise CommandError(f"esta entrada não oferece leitura: {', '.join(sem_leitura)}")
+        escopos = ["openid", "profile", "email", *[escopo_da_entrada(c) for c in o["entrada"]],
+                   *[escopo_de_leitura(c) for c in o["ler"]]]
         cliente = Client(
             name=o["nome"], owner=user, type=Client.Type.PUBLIC,
             scopes="\n".join(escopos), default_scopes="openid",
-            grant_types=Client.GrantType.AUTHORIZATION_CODE, skip_consent=False,
+            grant_types=f"{Client.GrantType.AUTHORIZATION_CODE}\n{Client.GrantType.REFRESH_TOKEN}", skip_consent=False,
         )
         cliente.set_redirect_uris(o["redirect"])
         cliente.cors_origins = "\n".join(o["origem"])
         cliente.save()
-        auditar(user, "cliente_oidc_criado", cliente=cliente.name, entradas=o["entrada"])
+        auditar(user, "cliente_oidc_criado", cliente=cliente.name, entradas=o["entrada"], leitura=o["ler"])
         self.stdout.write(cliente.id)

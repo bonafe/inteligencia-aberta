@@ -17,7 +17,7 @@ a pessoa entrar; faltava uma porta em que ele entregue dados com esse login. A p
    (`apps/accounts/oidc.py`, `IDP_OIDC_ADAPTER`). A pessoa o concede na tela de consentimento, onde aparece como
    "Enviar dados de … (só envia; não lê nada)". O app só pode pedir os escopos de entrada com que foi registrado
    (`oidc_cliente criar --entrada <chave>`, que recusa chave desconhecida).
-3. **Só envia.** O escopo não lê nada: não existe rota de leitura por token de app. Ler é o degrau 3 e outra decisão.
+3. **Só envia.** O escopo não lê nada: não existe rota de leitura por token de app. A leitura veio depois, por escopo próprio (ADR 031).
 4. **A extensão não muda:** recebe `receber(remetente, corpo)`; `Remetente` tem `user`, `organization`, `nome`
    (o do app), como o token de dispositivo. Idempotência e "só responde 2xx depois de gravar" seguem sendo dela.
 5. **Organização por envio:** `X-Organizacao: <slug>` ou, sem ele, a mais antiga da pessoa (a individual). Precisa
@@ -55,5 +55,5 @@ quem enviou, o escopo e a organização. Consequências boas: o corpo cabe nos 5
 - **Sem limite de taxa** (como no ADR 025).
 - **Token vale até expirar (1 h) mesmo se a pessoa sair do papel de membro:** a checagem de papel é feita a cada envio,
   mas o escopo concedido não é revogável por tela (só revogando o token no allauth).
-- **Cliente vanilla:** `clients/js/entrada-cliente/` (entrar por PKCE, guardar o token na sessão, enviar; sem texto de interface, erros por código) é a origem de uma cópia rastreável (P19, `scripts/copiar_cliente_js.sh`, com `--conferir`). Usado hoje só pelo PlantaTerra. **Ainda faltam** fila offline, renovação do token e reenvio.
+- **Cliente vanilla:** `clients/js/entrada-cliente/` (entrar por PKCE, guardar o token na sessão, enviar; sem texto de interface, erros por código) é a origem de uma cópia rastreável (P19, `scripts/copiar_cliente_js.sh`, com `--conferir`). Usado hoje só pelo PlantaTerra. Renovação e leitura são opcionais desde a ADR 031; fila e reenvio ficam com cada app.
 - A origem do app precisa ser https (ADR 029).

@@ -13,9 +13,18 @@ servidor que a pessoa configura. É a origem de uma cópia rastreável (premissa
 - **Guardar:** a configuração em `localStorage` (preferência); o token e a entrada em andamento em
   `sessionStorage` (somem ao fechar a aba). Nunca no IndexedDB.
 
+## Conexão persistente e leitura (opcionais)
+
+- `persistent: true`: o token e o *refresh token* ficam no `localStorage`; o acesso se renova sozinho, uma aba
+  por vez (Web Locks). O refresh é trocado a cada uso e reapresentar um antigo desconecta o aparelho; se a
+  resposta de uma renovação se perder na rede, a pessoa terá de entrar de novo. `signOut()` revoga no servidor.
+- `read: true`: pede também `ler:<chave>`; `fetchPage(config, parametros)` faz o `GET` na mesma porta.
+- **Um token guardado assim é legível por qualquer script da mesma origem.** Não carregue scripts de terceiros
+  numa página com conexão persistente.
+
 ## O que não faz
 
-- Não lê nada do servidor, não renova o token (vale cerca de 1 hora), não tem fila offline.
+- Por padrão não lê nada e não renova o token (vale cerca de 1 hora). Não tem fila offline.
 - Sem configuração salva e sem entrada em andamento **não faz nenhuma requisição**.
 - Não tem texto para a pessoa: os erros têm um `code` estável e o app escreve as mensagens (i18n).
 - Não decide o que enviar nem monta o corpo: isso é do domínio do app.

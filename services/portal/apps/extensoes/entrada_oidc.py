@@ -20,10 +20,15 @@ from apps.accounts.models import Membership, Organization
 from apps.accounts.permissoes import papel_do_usuario
 
 PREFIXO_ESCOPO = "entrada:"
+PREFIXO_LEITURA = "ler:"
 
 
 def escopo_da_entrada(chave: str) -> str:
     return f"{PREFIXO_ESCOPO}{chave}"
+
+
+def escopo_de_leitura(chave: str) -> str:
+    return f"{PREFIXO_LEITURA}{chave}"
 
 
 @dataclass(frozen=True)
@@ -54,9 +59,9 @@ def _organizacao(user, slug: str | None) -> Organization | None:
     return None
 
 
-def autenticar(request, chave: str) -> Remetente | None:
-    """O remetente se o `Bearer` é um token OIDC válido com o escopo da entrada; senão `None`."""
-    escopo = escopo_da_entrada(chave)
+def autenticar(request, chave: str, leitura: bool = False) -> Remetente | None:
+    """O remetente se o `Bearer` é um token OIDC válido com o escopo (de envio ou de leitura); senão `None`."""
+    escopo = escopo_de_leitura(chave) if leitura else escopo_da_entrada(chave)
     valido, orequest = get_server().verify_request(*extract_params(request), scopes=[escopo])
     if not valido:
         return None
@@ -75,8 +80,8 @@ def origem_permitida(origem: str, chave: str) -> bool:
     """Alguma aplicação registrada pode pedir o escopo desta entrada e declarou esta origem (https)."""
     if not origem.startswith("https://"):
         return False
-    escopo = escopo_da_entrada(chave)
+    escopos = {escopo_da_entrada(chave), escopo_de_leitura(chave)}
     for cliente in Client.objects.exclude(cors_origins=""):
-        if escopo in cliente.get_scopes() and is_origin_allowed(origem, cliente.get_cors_origins(), cliente.allow_uri_wildcards):
+        if escopos & set(cliente.get_scopes()) and is_origin_allowed(origem, cliente.get_cors_origins(), cliente.allow_uri_wildcards):
             return True
     return False

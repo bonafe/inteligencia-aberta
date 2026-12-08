@@ -3,7 +3,8 @@
  *
  * - Sign-in: OpenID Connect, authorization code with PKCE (S256), public client, no secret.
  * - Send: `POST <address>/entrada/<key>/` with `Authorization: Bearer <token>`.
- * - Send-only. It never reads anything from the server and never stores the token outside `sessionStorage`.
+ * - By default send-only, with the token in `sessionStorage` (gone with the tab). Opt in with `persistent`
+ *   (token and rotating refresh token in `localStorage`, renewed on demand) and `read` (`GET` the same door).
  * - Without a saved configuration it makes no request at all (the app works alone).
  * - No user-facing text: errors carry a stable `code` (see EntryError); the app writes the messages (i18n).
  * - No build, no dependencies. Copy it with `scripts/copiar_cliente_js.sh`; do not edit the copy.
@@ -12,7 +13,7 @@
  *   const client = createEntryClient({ storagePrefix: "myApp", defaultEntry: "myapp.project" });
  */
 
-export const VERSION = "1.0.0";
+export const VERSION = "1.1.0";
 export const DEFAULT_MAX_BYTES = 5 * 1024 * 1024;
 
 /** Error with a stable `code`: no-connection, incompatible-server, unauthorized, too-large, rejected, server. */
@@ -38,15 +39,18 @@ export async function challengeS256(verifier, subtle = globalThis.crypto.subtle)
  * @param {string} options.storagePrefix  storage key of the configuration; `<prefix>Token` and `<prefix>Pending` derive from it
  * @param {string} options.defaultEntry   entry key used when the person does not type one
  * @param {number} [options.maxBytes]     bigger bodies are not even sent
- * @param {object} [options.env]          for tests: { localStorage, sessionStorage, location, history, fetch, crypto }
+ * @param {boolean} [options.persistent]  stay signed in on this device (refresh token in localStorage)
+ * @param {boolean} [options.read]        also ask the `ler:<key>` scope, to use `fetchPage`
+ * @param {object} [options.env]          for tests: { localStorage, sessionStorage, location, history, fetch, crypto, navigator }
  */
-export function createEntryClient({ storagePrefix, defaultEntry, maxBytes = DEFAULT_MAX_BYTES, env = globalThis }) {
+export function createEntryClient({ storagePrefix, defaultEntry, maxBytes = DEFAULT_MAX_BYTES, persistent = false, read = false, env = globalThis }) {
     if (!storagePrefix || !defaultEntry) throw new Error("storagePrefix and defaultEntry are required");
     const KEY_CONFIG = storagePrefix;                       // localStorage: a preference, not domain data
     const KEY_TOKEN = `${storagePrefix}Token`;              // sessionStorage: gone when the tab closes
     const KEY_PENDING = `${storagePrefix}Pending`;          // sessionStorage: sign-in in progress
     const local = () => env.localStorage;
     const session = () => env.sessionStorage;
+    const tokens = () => (persistent ? env.localStorage : env.sessionStorage);
     const random = n => base64url(env.crypto.getRandomValues(new Uint8Array(n)));
 
     function readConfig() {
@@ -77,12 +81,12 @@ export function createEntryClient({ storagePrefix, defaultEntry, maxBytes = DEFA
 
     function saveConfig(config) {
         local().setItem(KEY_CONFIG, JSON.stringify(config));
-        session().removeItem(KEY_TOKEN);   // another server or app: the old token is no good
+        tokens().removeItem(KEY_TOKEN);   // another server or app: the old token is no good
     }
 
     function forget() {
         local().removeItem(KEY_CONFIG);
-        session().removeItem(KEY_TOKEN);
+        tokens().removeItem(KEY_TOKEN);
         session().removeItem(KEY_PENDING);
     }
 
@@ -107,10 +111,10 @@ export function createEntryClient({ storagePrefix, defaultEntry, maxBytes = DEFA
         const meta = await discover(config);
         const verifier = random(48);
         const state = random(16);
-        session().setItem(KEY_PENDING, JSON.stringify({ verifier, state, token: meta.token_endpoint, back: env.location.hash }));
+        session().setItem(KEY_PENDING, JSON.stringify({ verifier, state, token: meta.token_endpoint, revoke: meta.revocation_endpoint, back: env.location.hash }));
         const query = new URLSearchParams({
             response_type: "code", client_id: config.clientId, redirect_uri: returnAddress(),
-            scope: `openid entrada:${config.entry}`, state,
+            scope: `openid entrada:${config.entry}${read ? ` ler:${config.entry}` : ""}`, state,
             code_challenge: await challengeS256(verifier, env.crypto.subtle), code_challenge_method: "S256"
         });
         env.location.assign(`${meta.authorization_endpoint}?${query}`);
@@ -143,7 +147,7 @@ export function createEntryClient({ storagePrefix, defaultEntry, maxBytes = DEFA
             });
             const data = await response.json();
             if (!response.ok || !data.access_token) return { returned: true, error: "token-rejected" };
-            session().setItem(KEY_TOKEN, JSON.stringify({ value: data.access_token, expires: Date.now() + (data.expires_in ?? 300) * 1000 - 15000 }));
+            storeToken(data, { endpoint: pending.token, revoke: pending.revoke, clientId: config.clientId });
             return { returned: true };
         } catch {
             // Usually the server does not allow this app's origin (CORS needs a registered https origin).
@@ -151,49 +155,119 @@ export function createEntryClient({ storagePrefix, defaultEntry, maxBytes = DEFA
         }
     }
 
-    function signedIn() {
+    function readToken() {
         try {
-            const token = JSON.parse(session().getItem(KEY_TOKEN) ?? "null");
-            return Boolean(token && token.expires > Date.now());
+            return JSON.parse(tokens().getItem(KEY_TOKEN) ?? "null");
         } catch {
-            return false;
+            return null;
         }
     }
 
-    const signOut = () => session().removeItem(KEY_TOKEN);
+    function storeToken(data, origin) {
+        tokens().setItem(KEY_TOKEN, JSON.stringify({
+            value: data.access_token, expires: Date.now() + (data.expires_in ?? 300) * 1000 - 15000,
+            ...(persistent && data.refresh_token ? { refresh: data.refresh_token, ...origin } : {})
+        }));
+    }
+
+    /** Is there a usable access (or, if persistent, a way to renew it)? Makes no request. */
+    function signedIn() {
+        const token = readToken();
+        return Boolean(token && (token.refresh || token.expires > Date.now()));
+    }
+
+    /** Forgets the token here and, if there is a refresh token, asks the server to revoke it (best effort). */
+    async function signOut() {
+        const token = readToken();
+        tokens().removeItem(KEY_TOKEN);
+        if (token?.refresh && token.revoke) {
+            await env.fetch(token.revoke, {
+                method: "POST",
+                body: new URLSearchParams({ token: token.refresh, token_type_hint: "refresh_token", client_id: token.clientId })
+            }).catch(() => {});
+        }
+    }
+
+    /** One renewal at a time across tabs: using an old refresh token disconnects the device. */
+    const locked = work => (env.navigator?.locks ? env.navigator.locks.request(`${KEY_TOKEN}Lock`, work) : work());
+
+    /** A valid access token, renewing it if needed. `stale` is one the server has just refused. */
+    function access(stale) {
+        return locked(async () => {
+            const token = readToken();
+            if (token && token.expires > Date.now() && token.value !== stale) return token.value;
+            if (!token?.refresh) {
+                tokens().removeItem(KEY_TOKEN);
+                throw new EntryError("unauthorized");
+            }
+            let response;
+            try {
+                response = await env.fetch(token.endpoint, {
+                    method: "POST",
+                    body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: token.refresh, client_id: token.clientId })
+                });
+            } catch {
+                throw new EntryError("no-connection");   // keeps the token: try again later
+            }
+            if (response.status >= 500) throw new EntryError("server");
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok || !data.access_token) {
+                tokens().removeItem(KEY_TOKEN);
+                throw new EntryError("unauthorized");
+            }
+            storeToken(data, { endpoint: token.endpoint, revoke: token.revoke, clientId: token.clientId });
+            return data.access_token;
+        });
+    }
+
+    /** `fetch` on the door with the access token; on 401 renews once and tries again. */
+    async function door(config, query, init) {
+        const url = `${config.address}/entrada/${encodeURIComponent(config.entry)}/${query}`;
+        let token = await access();
+        for (let attempt = 0; ; attempt++) {
+            let response;
+            try {
+                response = await env.fetch(url, {
+                    ...init,
+                    headers: {
+                        Authorization: `Bearer ${token}`, ...init.headers,
+                        ...(config.organization ? { "X-Organizacao": config.organization } : {})
+                    }
+                });
+            } catch {
+                throw new EntryError("no-connection");
+            }
+            if (response.status === 401) {
+                if (attempt === 0 && readToken()?.refresh) {
+                    token = await access(token);
+                    continue;
+                }
+                tokens().removeItem(KEY_TOKEN);
+                throw new EntryError("unauthorized");
+            }
+            const data = await response.json().catch(() => ({}));
+            if (response.status === 422) throw new EntryError("rejected", data.error ?? "");
+            if (response.status === 413) throw new EntryError("too-large");
+            if (!response.ok) throw new EntryError("server");
+            return data;
+        }
+    }
 
     /**
      * Sends an already reviewed body (string). Returns the server's JSON answer. Throws EntryError:
-     * unauthorized (no or expired token, or 401), too-large (local limit or 413), no-connection,
+     * unauthorized (no, expired or revoked access), too-large (local limit or 413), no-connection,
      * rejected (422; `detail` = the server's reason), server (any other failure).
      */
     async function send(config, body) {
-        const token = JSON.parse(session().getItem(KEY_TOKEN) ?? "null");
-        if (!token || token.expires <= Date.now()) throw new EntryError("unauthorized");
         if (new Blob([body]).size > maxBytes) throw new EntryError("too-large");
-        let response;
-        try {
-            response = await env.fetch(`${config.address}/entrada/${encodeURIComponent(config.entry)}/`, {
-                method: "POST",
-                headers: {
-                    Authorization: `Bearer ${token.value}`, "Content-Type": "application/json",
-                    ...(config.organization ? { "X-Organizacao": config.organization } : {})
-                },
-                body
-            });
-        } catch {
-            throw new EntryError("no-connection");
-        }
-        if (response.status === 401) {
-            signOut();
-            throw new EntryError("unauthorized");
-        }
-        const data = await response.json().catch(() => ({}));
-        if (response.status === 422) throw new EntryError("rejected", data.error ?? "");
-        if (response.status === 413) throw new EntryError("too-large");
-        if (!response.ok) throw new EntryError("server");
-        return data;
+        return door(config, "", { method: "POST", headers: { "Content-Type": "application/json" }, body });
     }
 
-    return { maxBytes, defaultEntry, readConfig, validateConfig, saveConfig, forget, returnAddress, startSignIn, finishSignInIfReturned, signedIn, signOut, send };
+    /** `GET` on the same door (needs `read`). `params` becomes the query string. Same errors as `send`. */
+    function fetchPage(config, params = {}) {
+        const query = new URLSearchParams(params).toString();
+        return door(config, query ? `?${query}` : "", { method: "GET", headers: {} });
+    }
+
+    return { maxBytes, defaultEntry, readConfig, validateConfig, saveConfig, forget, returnAddress, startSignIn, finishSignInIfReturned, signedIn, signOut, send, fetchPage };
 }

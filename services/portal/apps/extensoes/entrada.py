@@ -37,9 +37,28 @@ class EntradaView(View):
         """Pré-voo do navegador: só responde às origens registradas para esta entrada."""
         resposta = JsonResponse({}, status=204 if registro.entrada(chave) else 404)
         if registro.entrada(chave) and "Access-Control-Allow-Origin" in self._cors(request, chave, resposta):
-            resposta["Access-Control-Allow-Methods"] = "POST, OPTIONS"
+            resposta["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
             resposta["Access-Control-Allow-Headers"] = "Authorization, Content-Type, X-Organizacao"
             resposta["Access-Control-Max-Age"] = "600"
+        return resposta
+
+    def get(self, request, chave):
+        """Leitura pelo app (ADR 031): só token OIDC com `ler:<chave>`, nunca o de dispositivo."""
+        return self._cors(request, chave, self._entregar(request, chave))
+
+    def _entregar(self, request, chave):
+        entrada = registro.entrada(chave)
+        if entrada is None or not entrada.entregar:
+            return JsonResponse({"error": "esta entrada não oferece leitura"}, status=404)
+        esquema, _, segredo = request.headers.get("Authorization", "").partition(" ")
+        leitor = None
+        if esquema.lower() == "bearer" and not segredo.strip().startswith(dispositivos.PREFIXO):
+            leitor = entrada_oidc.autenticar(request, chave, leitura=True)
+        if leitor is None:
+            return JsonResponse({"error": "token ausente, inválido ou revogado"}, status=401)
+        status, resposta = import_string(entrada.entregar)(leitor, request.GET.dict())
+        resposta = JsonResponse(resposta, status=status)
+        resposta["Cache-Control"] = "no-store"
         return resposta
 
     def post(self, request, chave):

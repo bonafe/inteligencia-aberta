@@ -356,11 +356,11 @@ Depois de `up -d --build`, a descoberta fica em `https://SEU-DOMINIO/.well-known
 
 ```bash
 docker compose exec portal python manage.py oidc_cliente criar --usuario ADMIN --nome "PlantaTerra" \
-    --redirect https://app.exemplo/callback.html --origem https://app.exemplo --entrada plantaterra.projeto   # origem sempre https; --entrada: o que o app pode enviar
+    --redirect https://app.exemplo/callback.html --origem https://app.exemplo --entrada plantaterra.projeto   # origem sempre https; --entrada: o que o app pode enviar; --ler <chave>: o que pode ler
 docker compose exec portal python manage.py oidc_cliente listar
 ```
 
-O endereço da instância é o emissor (`iss`): mudar o domínio invalida o que os apps guardaram. **Limites honestos:** o token prova identidade e, **só se a pessoa conceder** o escopo `entrada:<chave>` (registre o app com `--entrada <chave>`), permite **enviar** dados pela porta `/entrada/<chave>/` (ADR 030); **não há leitura** por token de app; um app só lê o token se a **origem dele for https** (o provedor não libera CORS a `http`, nem a `localhost`) e só alcança a instância por HTTPS a partir de página HTTPS; testado com um app real só em ambiente de teste; guarde a chave como um segredo (quem a tem forja logins).
+O endereço da instância é o emissor (`iss`): mudar o domínio invalida o que os apps guardaram. **Limites honestos:** o token prova identidade e, **só se a pessoa conceder** o escopo `entrada:<chave>` (registre o app com `--entrada <chave>`), permite **enviar** dados pela porta `/entrada/<chave>/` (ADR 030); ler exige o escopo `ler:<chave>` (`--ler`), só em entradas que oferecem leitura; o app se mantém conectado por refresh token rotativo (90 dias sem uso) e a pessoa o desconecta em `/dispositivos/` (ADR 031; clientes registrados antes precisam ser registrados de novo); um app só lê o token se a **origem dele for https** (o provedor não libera CORS a `http`, nem a `localhost`) e só alcança a instância por HTTPS a partir de página HTTPS; testado com um app real só em ambiente de teste; guarde a chave como um segredo (quem a tem forja logins).
 
 ## Extensão do Chrome
 

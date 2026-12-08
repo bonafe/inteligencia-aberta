@@ -190,6 +190,9 @@ IDP_OIDC_ACCESS_TOKEN_FORMAT = "opaque"
 IDP_OIDC_ADAPTER = "apps.accounts.oidc.OIDCAdapter"   # escopos entrada:<chave> (ADR 030)
 IDP_OIDC_DCR_ENABLED = False                    # nada de registro aberto de clientes: só dono/admin
 IDP_OIDC_INTROSPECTION_ENABLED = False
+# Conexão durável dos apps (ADR 031): o refresh token é trocado a cada uso e expira sem uso em 90 dias.
+IDP_OIDC_ROTATE_REFRESH_TOKEN = True
+IDP_OIDC_REFRESH_TOKEN_EXPIRES_IN = 90 * 24 * 3600
 
 # E-mail: sem EMAIL_HOST a instância "envia" para o log do portal (serve em dev e no primeiro
 # boot; a tela de identidades avisa). Com EMAIL_HOST usa SMTP de verdade.
