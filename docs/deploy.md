@@ -2,6 +2,8 @@
 
 Uma instância por host, cada uma com seus próprios segredos. Pensado para ser subido por automação (Ansible), mas funciona à mão com os mesmos passos.
 
+Para um teste completo numa máquina só, da instalação ao primeiro envio de um app: [do-zero-ao-primeiro-envio.md](do-zero-ao-primeiro-envio.md).
+
 ## Subir uma instância
 
 ```bash
@@ -347,7 +349,7 @@ Cada pessoa pode juntar **várias identidades à mesma conta** e entrar por qual
 A instância pode ser o **emissor de login** de apps como o PlantaTerra (ADR 029): o app manda a pessoa entrar aqui, por qualquer identidade dela, e recebe de volta a prova de quem é. **Desligado por padrão**; liga com uma chave própria da instância:
 
 ```bash
-openssl genrsa 2048 | awk 'NF {printf "%s\\n", $0}'    # uma linha só, com \n escrito; ponha em OIDC_CHAVE_PRIVADA no .env
+openssl genrsa 2048 | awk 'NF {printf "%s\\n", $0}'    # copie a saída para o .env (não use `echo $(...)`: no zsh quebra a linha). Uma linha só, com \n escrito; ponha em OIDC_CHAVE_PRIVADA no .env
 ```
 
 Depois de `up -d --build`, a descoberta fica em `https://SEU-DOMINIO/.well-known/openid-configuration`. Registre cada app (cliente público, PKCE obrigatório, só `openid profile email`):
@@ -358,7 +360,7 @@ docker compose exec portal python manage.py oidc_cliente criar --usuario ADMIN -
 docker compose exec portal python manage.py oidc_cliente listar
 ```
 
-O endereço da instância é o emissor (`iss`): mudar o domínio invalida o que os apps guardaram. **Limites honestos:** o token prova identidade e, **só se a pessoa conceder** o escopo `entrada:<chave>` (registre o app com `--entrada <chave>`), permite **enviar** dados pela porta `/entrada/<chave>/` (ADR 030); **não há leitura** por token de app; um app só lê o token se a **origem dele for https** (o provedor não libera CORS a `http`, nem a `localhost`) e só alcança a instância por HTTPS a partir de página HTTPS; ainda não foi testado com um app real; guarde a chave como um segredo (quem a tem forja logins).
+O endereço da instância é o emissor (`iss`): mudar o domínio invalida o que os apps guardaram. **Limites honestos:** o token prova identidade e, **só se a pessoa conceder** o escopo `entrada:<chave>` (registre o app com `--entrada <chave>`), permite **enviar** dados pela porta `/entrada/<chave>/` (ADR 030); **não há leitura** por token de app; um app só lê o token se a **origem dele for https** (o provedor não libera CORS a `http`, nem a `localhost`) e só alcança a instância por HTTPS a partir de página HTTPS; testado com um app real só em ambiente de teste; guarde a chave como um segredo (quem a tem forja logins).
 
 ## Extensão do Chrome
 
